@@ -5,14 +5,18 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
 public class Lote {
-
+    
+    // Atributos
+    
     private int id;
     private LocalDate dataValidade;
     private BigDecimal quantidadeInicial;
     private BigDecimal saldoAtual;
     private Produto produto;
-    // "private Doacao doacao;" quando a classe Doacao for criada
-
+    private Doacao doacao; 
+    
+    // Construtor
+    
     public Lote(int id, LocalDate dataValidade, BigDecimal quantidadeInicial, Produto produto) {
         this.id = id;
         this.dataValidade = dataValidade;
@@ -20,7 +24,9 @@ public class Lote {
         this.saldoAtual = quantidadeInicial; 
         this.produto = produto;
     }
-
+    
+    // Métodos Getters e Setters
+    
     public int getId() {
         return id;
     }
@@ -59,6 +65,14 @@ public class Lote {
 
     public void setProduto(Produto produto) {
         this.produto = produto;
+    }
+    
+    public Doacao getDoacao(){
+        return this.doacao;
+    }
+    
+    public void setDoacao(Doacao doacao){
+        this.doacao = doacao;
     }
     
     

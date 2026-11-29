@@ -140,4 +140,5 @@ Para conferir os KPIS do processo  acesse o arquivo [[KPIS do Processo]]
 | 0.2    | 25/11/2026 | Davi                    | Inclusão de Requisitos, regras de negocio, restrições e priorização por MoSCoW |
 | 0.3    | 25/11/2026 | Davi, Gustavo e Ronaldo | Criação do Modelo de Processos                                                 |
 | 0.4    | 26/11/2026 | Davi                    | Criação do Mapeamento de Processos                                             |
+| 0.5    | 27/11/2026 | Davi                    | Diagrama de Classes e Quadro Scrum                                             |
 |        |            |                         |                                                                                |

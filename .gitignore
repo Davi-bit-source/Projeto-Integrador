@@ -26,3 +26,7 @@ desktop.ini
 *.bak
 *~
 /SistemaONG/nbproject/private/
+
+# ===== Dados do sistema (CSV gerados no uso) =====
+SistemaONG/data/*.csv
+!SistemaONG/data/produtos_seed.csv
