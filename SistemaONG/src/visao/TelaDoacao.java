@@ -30,8 +30,6 @@ public class TelaDoacao extends javax.swing.JFrame {
 
         abasDoacao = new javax.swing.JTabbedPane();
         jPanel1 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
-        textoDoador = new javax.swing.JTextField();
         jLabel2 = new javax.swing.JLabel();
         textoDataDoacao = new javax.swing.JFormattedTextField();
         jLabel3 = new javax.swing.JLabel();
@@ -56,10 +54,6 @@ public class TelaDoacao extends javax.swing.JFrame {
         botaoVoltarListagemDoacao = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-
-        jLabel1.setText("Doador:");
-
-        textoDoador.setBackground(new java.awt.Color(204, 204, 204));
 
         jLabel2.setText("Data:");
 
@@ -127,15 +121,10 @@ public class TelaDoacao extends javax.swing.JFrame {
                         .addGap(18, 18, 18)
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(botaoAdicionarItemDoacao)
-                            .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                .addGroup(jPanel1Layout.createSequentialGroup()
-                                    .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                    .addComponent(textoDataDoacao))
-                                .addGroup(jPanel1Layout.createSequentialGroup()
-                                    .addComponent(jLabel1)
-                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                    .addComponent(textoDoador, javax.swing.GroupLayout.PREFERRED_SIZE, 91, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(textoDataDoacao, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addGroup(jPanel1Layout.createSequentialGroup()
                                 .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 53, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -163,11 +152,7 @@ public class TelaDoacao extends javax.swing.JFrame {
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(24, 24, 24)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel1)
-                    .addComponent(textoDoador, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
+                .addGap(61, 61, 61)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel2)
                     .addComponent(textoDataDoacao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -194,7 +179,7 @@ public class TelaDoacao extends javax.swing.JFrame {
                     .addComponent(botaoSalvarDoacao)
                     .addComponent(botaoLimparDoacao)
                     .addComponent(botaoVoltarCadastroDoacao))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(9, Short.MAX_VALUE))
         );
 
         abasDoacao.addTab("Doação\n", jPanel1);
@@ -205,13 +190,13 @@ public class TelaDoacao extends javax.swing.JFrame {
 
         tabelaDoacoes.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null}
             },
             new String [] {
-                "Código", "Doador", "Data", "Total de Itens"
+                "Código", "Data", "Total de Itens"
             }
         ));
         jScrollPane1.setViewportView(tabelaDoacoes);
@@ -305,7 +290,6 @@ public class TelaDoacao extends javax.swing.JFrame {
     private javax.swing.JButton botaoVoltarCadastroDoacao;
     private javax.swing.JButton botaoVoltarListagemDoacao;
     private javax.swing.JComboBox<String> comboProdutoDoacao;
-    private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
@@ -319,7 +303,6 @@ public class TelaDoacao extends javax.swing.JFrame {
     private javax.swing.JTable tabelaItensDoacao;
     private javax.swing.JTextField textoBuscarDoacao;
     private javax.swing.JFormattedTextField textoDataDoacao;
-    private javax.swing.JTextField textoDoador;
     private javax.swing.JTextField textoQuantidadeDoacao;
     private javax.swing.JFormattedTextField textoValidadeDoacao;
     // End of variables declaration//GEN-END:variables

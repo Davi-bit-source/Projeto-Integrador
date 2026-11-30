@@ -38,12 +38,12 @@ public class TelaProduto extends javax.swing.JFrame {
         jLabel6 = new javax.swing.JLabel();
         textoEAN = new javax.swing.JTextField();
         textoNome = new javax.swing.JTextField();
-        Categorias = new javax.swing.JComboBox<>();
         Unidades = new javax.swing.JComboBox<>();
         botaoSalvarProduto = new javax.swing.JButton();
         botaoLimparProduto = new javax.swing.JButton();
         botaoCancelarProduto = new javax.swing.JButton();
         botaoVoltarCadastro = new javax.swing.JButton();
+        textoMarcaProduto = new javax.swing.JTextField();
         jPanel3 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         textoBuscar = new javax.swing.JTextField();
@@ -61,7 +61,7 @@ public class TelaProduto extends javax.swing.JFrame {
 
         jLabel4.setText("Nome:");
 
-        jLabel5.setText("Categoria:");
+        jLabel5.setText("Marca:");
 
         jLabel6.setText("Unidade:");
 
@@ -70,9 +70,7 @@ public class TelaProduto extends javax.swing.JFrame {
 
         textoNome.setBackground(new java.awt.Color(204, 204, 204));
 
-        Categorias.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Arroz" }));
-
-        Unidades.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Kg", "Pacotes", "Litros", " " }));
+        Unidades.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "un", "pacotes", "Kg", "L", " " }));
 
         botaoSalvarProduto.setText("Salvar");
 
@@ -81,6 +79,9 @@ public class TelaProduto extends javax.swing.JFrame {
         botaoCancelarProduto.setText("Cancelar");
 
         botaoVoltarCadastro.setText("Voltar");
+
+        textoMarcaProduto.setBackground(new java.awt.Color(204, 204, 204));
+        textoMarcaProduto.addActionListener(this::textoMarcaProdutoActionPerformed);
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -98,21 +99,22 @@ public class TelaProduto extends javax.swing.JFrame {
                         .addGap(18, 18, 18)
                         .addComponent(botaoVoltarCadastro))
                     .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addComponent(jLabel5)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(Categorias, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addComponent(jLabel6)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(Unidades, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(jPanel2Layout.createSequentialGroup()
                         .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(textoNome, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(textoEAN, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                            .addComponent(textoEAN, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                        .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel2Layout.createSequentialGroup()
+                            .addComponent(jLabel5)
+                            .addGap(18, 18, 18)
+                            .addComponent(textoMarcaProduto))
+                        .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel2Layout.createSequentialGroup()
+                            .addComponent(jLabel6)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                            .addComponent(Unidades, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
                 .addContainerGap(27, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
@@ -129,7 +131,7 @@ public class TelaProduto extends javax.swing.JFrame {
                 .addGap(9, 9, 9)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel5)
-                    .addComponent(Categorias, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(textoMarcaProduto, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel6)
@@ -157,7 +159,7 @@ public class TelaProduto extends javax.swing.JFrame {
                 {null, null, null, null}
             },
             new String [] {
-                "EAN", "Nome", "Categoria", "Unidade"
+                "EAN", "Nome", "Marca", "Unidade"
             }
         ) {
             boolean[] canEdit = new boolean [] {
@@ -241,6 +243,10 @@ public class TelaProduto extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void textoMarcaProdutoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_textoMarcaProdutoActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_textoMarcaProdutoActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -267,7 +273,6 @@ public class TelaProduto extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JComboBox<String> Categorias;
     private javax.swing.JComboBox<String> Unidades;
     private javax.swing.JTabbedPane abasProduto;
     private javax.swing.JButton botaoCancelarProduto;
@@ -290,6 +295,7 @@ public class TelaProduto extends javax.swing.JFrame {
     private javax.swing.JTable tabelaListagemProdutos;
     private javax.swing.JTextField textoBuscar;
     private javax.swing.JTextField textoEAN;
+    private javax.swing.JTextField textoMarcaProduto;
     private javax.swing.JTextField textoNome;
     // End of variables declaration//GEN-END:variables
 }
