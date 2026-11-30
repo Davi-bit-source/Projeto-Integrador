@@ -14,13 +14,15 @@ public class Produto {
     private int id;
     private String codigo;
     private String nome;
+    private String conteudo;
     private String marca;
     private String unidadeMedida;
 
-    public Produto(int id, String codigo, String nome, String marca, String unidadeMedida) {
+	    public Produto(int id, String codigo, String nome, String conteudo, String marca, String unidadeMedida) {
         this.id = id;
         this.codigo = codigo;
         this.nome = nome;
+        this.conteudo = conteudo;
         this.marca = marca;
         this.unidadeMedida = unidadeMedida;
     }
@@ -47,6 +49,14 @@ public class Produto {
 
     public void setNome(String nome) {
         this.nome = nome;
+    }
+    
+    public String getConteudo(){
+        return this.conteudo;
+    }
+    
+    public void setConteudo(String conteudo){
+        this.conteudo = conteudo;
     }
 
     public String getMarca() {
