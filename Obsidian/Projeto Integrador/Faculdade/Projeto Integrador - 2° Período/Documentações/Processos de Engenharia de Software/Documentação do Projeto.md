@@ -134,11 +134,14 @@ Para conferir os KPIS do processo  acesse o arquivo [[KPIS do Processo]]
 ## Histórico de Versões
 
 
-| Versão | Data       | Autor                   | Descrição                                                                      |
-| ------ | ---------- | ----------------------- | ------------------------------------------------------------------------------ |
-| 0.1    | 24/11/2026 | Davi                    | Criação do Documento                                                           |
-| 0.2    | 25/11/2026 | Davi                    | Inclusão de Requisitos, regras de negocio, restrições e priorização por MoSCoW |
-| 0.3    | 25/11/2026 | Davi, Gustavo e Ronaldo | Criação do Modelo de Processos                                                 |
-| 0.4    | 26/11/2026 | Davi                    | Criação do Mapeamento de Processos                                             |
-| 0.5    | 27/11/2026 | Davi                    | Diagrama de Classes e Quadro Scrum                                             |
-|        |            |                         |                                                                                |
+| Versão | Data       | Autor                                | Descrição                                                                      |
+| ------ | ---------- | ------------------------------------ | ------------------------------------------------------------------------------ |
+| 0.1    | 24/11/2026 | Davi                                 | Criação do Documento                                                           |
+| 0.2    | 25/11/2026 | Davi                                 | Inclusão de Requisitos, regras de negocio, restrições e priorização por MoSCoW |
+| 0.3    | 25/11/2026 | Davi, Gustavo e Ronaldo              | Criação do Modelo de Processos                                                 |
+| 0.4    | 26/11/2026 | Davi                                 | Criação do Mapeamento de Processos                                             |
+| 0.5    | 27/11/2026 | Davi                                 | Diagrama de Classes e Quadro Scrum                                             |
+| 0.6    | 28/11/2026 | Davi, Gustavo, Ronaldo, Luan e Vitor | Criação das Classes Modelo                                                     |
+| 0.7    | 29/11/2026 | Davi, Gustavo, Ronaldo, Vitor e Luan | Criação das Interfaces                                                         |
+|        |            |                                      |                                                                                |
+|        |            |                                      |                                                                                |
