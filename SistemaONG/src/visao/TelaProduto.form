@@ -198,7 +198,7 @@
                       <StringArray count="4">
                         <StringItem index="0" value="un"/>
                         <StringItem index="1" value="pacote"/>
-                        <StringItem index="2" value="Kg"/>
+                        <StringItem index="2" value="kg"/>
                         <StringItem index="3" value="L"/>
                       </StringArray>
                     </Property>

@@ -4,6 +4,16 @@
  */
 package visao;
 
+import dao.ProdutoDao;
+import java.io.UncheckedIOException;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.table.DefaultTableModel;
+import models.Produto;
+
 /**
  *
  * @author davit
@@ -12,12 +22,217 @@ public class TelaProduto extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaProduto.class.getName());
 
+    // Acesso aos dados dos produtos (produtos.csv)
+    private final ProdutoDao produtoDao = new ProdutoDao();
+ 
+    // Produto que está sendo editado (null = cadastrando um produto novo)
+    private Produto produtoEmEdicao = null;
+ 
+    // Produtos exibidos na tabela, na mesma ordem das linhas
+    private List<Produto> produtosListados = new ArrayList<>();
+ 
     /**
      * Creates new form telaProduto
      */
     public TelaProduto() {
         initComponents();
+        configurarEventos();
+        carregarTabela();
     }
+    
+    // ---------- Eventos ----------
+ 
+    private void configurarEventos() {
+        // Aba Cadastrar / Editar
+        botaoSalvarProduto.addActionListener(e -> salvar());
+        botaoLimparProduto.addActionListener(e -> limparFormulario());
+        botaoCancelarProduto.addActionListener(e -> cancelar());
+        botaoVoltarCadastro.addActionListener(e -> voltar());
+ 
+        // Aba Listar
+        botaoEditarProduto.addActionListener(e -> editarSelecionado());
+        botaoExcluirProduto.addActionListener(e -> excluirSelecionado());
+        botaoVoltarListagem.addActionListener(e -> voltar());
+ 
+        // Filtra a tabela enquanto o usuário digita no campo Buscar
+        textoBuscar.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                carregarTabela();
+            }
+ 
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                carregarTabela();
+            }
+ 
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                carregarTabela();
+            }
+        });
+ 
+        // Atualiza a tabela sempre que o usuário troca de aba
+        abasProduto.addChangeListener(e -> carregarTabela());
+    }
+ 
+    // ---------- Aba Cadastrar / Editar ----------
+ 
+    private void salvar() {
+        int id = (produtoEmEdicao == null) ? 0 : produtoEmEdicao.getId();
+        Produto produto = new Produto(id,
+                textoEAN.getText().trim(),
+                textoNome.getText().trim(),
+                textoConteudoProduto.getText().trim(),
+                textoMarcaProduto.getText().trim(),
+                (String) Unidades.getSelectedItem());
+ 
+        try {
+            // Valida o código antes, para o aviso de prefixo só aparecer em códigos válidos
+            produto.validarCodigo();
+            if (!confirmarPrefixo(produto.getCodigo())) {
+                return;
+            }
+ 
+            if (produtoEmEdicao == null) {
+                produtoDao.cadastrar(produto);
+                JOptionPane.showMessageDialog(this, "Produto cadastrado com sucesso!");
+            } else {
+                produtoDao.atualizar(produto);
+                JOptionPane.showMessageDialog(this, "Produto atualizado com sucesso!");
+            }
+ 
+            limparFormulario();
+            carregarTabela();
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+        }
+    }
+ 
+    // RN03: EAN-13 que não começa com 789 ou 790 gera só um aviso (pode ser produto importado)
+    private boolean confirmarPrefixo(String codigo) {
+        if (codigo.length() == 13 && !codigo.startsWith("789") && !codigo.startsWith("790")) {
+            int resposta = JOptionPane.showConfirmDialog(this,
+                    "O código não começa com 789 ou 790 (prefixo do Brasil).\n"
+                    + "Pode ser um produto importado. Deseja continuar?",
+                    "Aviso", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            return resposta == JOptionPane.YES_OPTION;
+        }
+        return true;
+    }
+ 
+    // Limpa os campos e volta ao modo de cadastro de produto novo
+    private void limparFormulario() {
+        produtoEmEdicao = null;
+        textoEAN.setText("");
+        textoNome.setText("");
+        textoConteudoProduto.setText("");
+        textoMarcaProduto.setText("");
+        Unidades.setSelectedIndex(0);
+        textoEAN.requestFocusInWindow();
+    }
+ 
+    private void cancelar() {
+        limparFormulario();
+        abasProduto.setSelectedIndex(1); // volta para a aba Listar
+    }
+ 
+    private void voltar() {
+        // Por enquanto só fecha esta tela; depois será trocado para reabrir a TelaPrincipal
+        dispose();
+    }
+ 
+    // ---------- Aba Listar ----------
+ 
+    private void carregarTabela() {
+        try {
+            produtosListados = produtoDao.buscarPorTexto(textoBuscar.getText());
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+ 
+        DefaultTableModel modelo = (DefaultTableModel) tabelaListagemProdutos.getModel();
+        modelo.setRowCount(0);
+        for (Produto produto : produtosListados) {
+            modelo.addRow(new Object[] {
+                produto.getCodigo(),
+                produto.getNome(),
+                produto.getConteudo(),
+                produto.getMarca(),
+                produto.getUnidadeMedida()
+            });
+        }
+    }
+ 
+    private void editarSelecionado() {
+        Produto produto = produtoSelecionado();
+        if (produto == null) {
+            return;
+        }
+ 
+        produtoEmEdicao = produto;
+        textoEAN.setText(produto.getCodigo());
+        textoNome.setText(produto.getNome());
+        textoConteudoProduto.setText(produto.getConteudo());
+        textoMarcaProduto.setText(produto.getMarca());
+        Unidades.setSelectedItem(produto.getUnidadeMedida());
+ 
+        abasProduto.setSelectedIndex(0); // vai para a aba Cadastrar / Editar
+    }
+ 
+    private void excluirSelecionado() {
+        Produto produto = produtoSelecionado();
+        if (produto == null) {
+            return;
+        }
+ 
+        int resposta = JOptionPane.showConfirmDialog(this,
+                "Deseja excluir o produto \"" + produto.getNome() + "\"?",
+                "Confirmar exclusão", JOptionPane.YES_NO_OPTION);
+        if (resposta != JOptionPane.YES_OPTION) {
+            return;
+        }
+ 
+        try {
+            produtoDao.excluir(produto.getId());
+ 
+            // Se o produto excluído estava aberto para edição, limpa o formulário
+            if (produtoEmEdicao != null && produtoEmEdicao.getId() == produto.getId()) {
+                limparFormulario();
+            }
+            carregarTabela();
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+        }
+    }
+ 
+    // Produto da linha selecionada na tabela (ou null, avisando o usuário)
+    private Produto produtoSelecionado() {
+        int linha = tabelaListagemProdutos.getSelectedRow();
+        if (linha < 0) {
+            JOptionPane.showMessageDialog(this, "Selecione um produto na tabela.",
+                    "Atenção", JOptionPane.WARNING_MESSAGE);
+            return null;
+        }
+        return produtosListados.get(tabelaListagemProdutos.convertRowIndexToModel(linha));
+    }
+ 
+    // ---------- Mensagens ----------
+ 
+    private void tratarErro(RuntimeException e) {
+        if (e instanceof UncheckedIOException) {
+            JOptionPane.showMessageDialog(this,
+                    "Não foi possível acessar os arquivos de dados.\n" + e.getMessage(),
+                    "Erro", JOptionPane.ERROR_MESSAGE);
+        } else {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Atenção", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+    
+    
+    
+    
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -72,7 +287,7 @@ public class TelaProduto extends javax.swing.JFrame {
 
         textoNome.setBackground(new java.awt.Color(204, 204, 204));
 
-        Unidades.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "un", "pacote", "Kg", "L" }));
+        Unidades.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "un", "pacote", "kg", "L" }));
 
         botaoSalvarProduto.setText("Salvar");
 
