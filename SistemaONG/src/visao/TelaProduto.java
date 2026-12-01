@@ -333,7 +333,6 @@ public class TelaProduto extends javax.swing.JFrame {
         jLabel6.setText("Unidade:");
 
         textoEAN.setBackground(new java.awt.Color(204, 204, 204));
-        textoEAN.setForeground(new java.awt.Color(204, 204, 204));
 
         caixaSemCodigo.setText("Sem código de barras");
 
@@ -383,7 +382,7 @@ public class TelaProduto extends javax.swing.JFrame {
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(textoNome, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(textoEAN, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                            .addComponent(textoEAN, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)))
                     .addGroup(jPanel2Layout.createSequentialGroup()
                         .addComponent(jLabel5)
                         .addGap(18, 18, 18)
