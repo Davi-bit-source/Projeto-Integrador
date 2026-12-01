@@ -1,0 +1,23 @@
+id;codigo;nome;conteudo;marca;unidadeMedida
+1;7891000000014;Arroz Branco Tipo 1;5 kg;Campo Verde;pacote
+2;7891000000021;Arroz Integral;1 kg;Campo Verde;pacote
+3;7891000000038;Feijão Carioca;1 kg;Campo Verde;pacote
+4;7891000000045;Feijão Preto;1 kg;Campo Verde;pacote
+5;7891000000052;Açúcar Refinado;1 kg;Doce Lar;pacote
+6;7891000000069;Sal Refinado;1 kg;Mar Azul;pacote
+7;7891000000076;Macarrão Espaguete;500 g;Massa Boa;pacote
+8;7891000000083;Macarrão Parafuso;500 g;Massa Boa;pacote
+9;7891000000090;Farinha de Mandioca;1 kg;Sabor da Terra;pacote
+10;7891000000106;Farinha de Trigo;1 kg;Sabor da Terra;pacote
+11;7891000000113;Fubá;1 kg;Sabor da Terra;pacote
+12;7891000000120;Café Torrado e Moído;500 g;Grão Nobre;pacote
+13;7891000000137;Biscoito Cream Cracker;400 g;Crocante;pacote
+14;7891000000144;Óleo de Soja;900 ml;Dourado;un
+15;7891000000151;Sardinha em Lata;125 g;Mar Azul;un
+16;7891000000168;Extrato de Tomate;340 g;Horta Viva;un
+17;7891000000175;Milho Verde em Conserva;170 g;Horta Viva;un
+18;7891000000182;Leite Integral UHT;1 L;Vale Leite;L
+19;7891000000199;Suco de Laranja Integral;1 L;Pomar Real;L
+20;7891000000205;Feijão Carioca a Granel;;Campo Verde;kg
+21;7891000000212;Arroz Branco a Granel;;Campo Verde;kg
+22;7891000000229;Macarrão Instantâneo;85 g;Massa Boa;un
