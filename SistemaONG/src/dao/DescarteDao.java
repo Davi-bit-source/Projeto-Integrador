@@ -139,6 +139,25 @@ public class DescarteDao {
             idItem++;
         }
     }
+    
+    public void validarItem(Lote lote, String motivo, BigDecimal quantidade) {
+        if (lote == null) {
+            throw new IllegalArgumentException("Selecione um lote.");
+        }
+        if (motivo == null || !MOTIVOS_VALIDOS.contains(motivo)) {
+            throw new IllegalArgumentException(
+                    "Motivo inválido. Use: " + String.join(" ou ", MOTIVOS_VALIDOS) + ".");
+        }
+ 
+        LoteDao.validarQuantidade(quantidade, lote.getProduto());
+        validarMotivoDoLote(motivo, lote);
+ 
+        if (quantidade.compareTo(lote.getSaldoAtual()) > 0) {
+            throw new IllegalStateException("Saldo insuficiente no lote " + lote.getId()
+                    + ". Disponível: " + lote.getSaldoAtual().toPlainString().replace('.', ',')
+                    + " " + lote.getProduto().getUnidadeMedida() + ".");
+        }
+    }
 
     // ---------- Apoio ----------
 

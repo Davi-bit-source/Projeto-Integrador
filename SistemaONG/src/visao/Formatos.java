@@ -1,5 +1,6 @@
 package visao;
 
+import java.text.Normalizer;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -12,6 +13,14 @@ import models.Produto;
  * Conversões de texto usadas pelas telas (datas, quantidades e produtos).
  */
 public final class Formatos {
+    
+    
+    
+    public static String semAcentos(String texto) {
+        return Normalizer.normalize(texto, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase();
+    }
 
     // STRICT recusa datas que não existem, como 31/02/2026
     private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/uuuu")

@@ -4,6 +4,23 @@
  */
 package visao;
 
+import dao.LoteDao;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.io.UncheckedIOException;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.JTable;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.DefaultTableModel;
+import models.Lote;
+import models.Produto;
+
 /**
  *
  * @author User
@@ -12,11 +29,158 @@ public class TelaEstoque extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaEstoque.class.getName());
 
+    private static final int DIAS_ALERTA = 15;
+ 
+    private static final Color COR_VENCIDO = new Color(255, 205, 205);
+    private static final Color COR_ALERTA = new Color(255, 236, 179);
+ 
+    // Acesso aos dados dos lotes
+    private final LoteDao loteDao = new LoteDao();
+ 
+    // Lotes exibidos na tabela, na mesma ordem das linhas
+    private List<Lote> lotesListados = new ArrayList<>();
+ 
     /**
      * Creates new form telaEstoque
      */
     public TelaEstoque() {
         initComponents();
+        configurarEventos();
+        carregarEstoque();
+    }
+    
+    // ---------- Eventos ----------
+ 
+    private void configurarEventos() {
+        botaoAtualizarEstoque.addActionListener(e -> carregarEstoque());
+        botaoVoltarEstoque.addActionListener(e -> dispose());
+ 
+        // Filtra a tabela enquanto o usuário digita no campo Buscar
+        textoBuscarEstoque.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                carregarEstoque();
+            }
+ 
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                carregarEstoque();
+            }
+ 
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                carregarEstoque();
+            }
+        });
+ 
+        // Vermelho: lote vencido. Amarelo: vence em até DIAS_ALERTA dias (RF11 e RF12)
+        tabelaEstoque.setToolTipText("Vermelho: lote vencido | Amarelo: vence em até " + DIAS_ALERTA + " dias");
+        tabelaEstoque.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable tabela, Object valor,
+                    boolean selecionada, boolean foco, int linha, int coluna) {
+                Component celula = super.getTableCellRendererComponent(tabela, valor, selecionada, foco, linha, coluna);
+                int posicao = tabela.convertRowIndexToModel(linha);
+ 
+                if (!selecionada && posicao < lotesListados.size()) {
+                    Lote lote = lotesListados.get(posicao);
+                    if (lote.estaVencido()) {
+                        celula.setBackground(COR_VENCIDO);
+                        celula.setForeground(Color.BLACK);
+                    } else if (lote.diasParaVencer() <= DIAS_ALERTA) {
+                        celula.setBackground(COR_ALERTA);
+                        celula.setForeground(Color.BLACK);
+                    } else {
+                        celula.setBackground(tabela.getBackground());
+                        celula.setForeground(tabela.getForeground());
+                    }
+                }
+                return celula;
+            }
+        });
+ 
+        // Quando o usuário volta para esta janela, o estoque é recarregado (pode ter mudado em outra tela)
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowActivated(WindowEvent e) {
+                carregarEstoque();
+            }
+        });
+    }
+ 
+    // ---------- Estoque (RF10) ----------
+ 
+    private void carregarEstoque() {
+        String procurado = Formatos.semAcentos(textoBuscarEstoque.getText().trim());
+        List<Lote> encontrados = new ArrayList<>();
+        List<Lote> lotes;
+ 
+        try {
+            // Só lotes com saldo, do que vence primeiro ao último (FEFO)
+            lotes = loteDao.listarComSaldo();
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+ 
+        // A busca olha o número do lote e a descrição do produto
+        for (Lote lote : lotes) {
+            String texto = "lote " + lote.getId() + " " + descricao(lote.getProduto());
+            if (Formatos.semAcentos(texto).contains(procurado)) {
+                encontrados.add(lote);
+            }
+        }
+        lotesListados = encontrados;
+ 
+        DefaultTableModel modelo = (DefaultTableModel) tabelaEstoque.getModel();
+        modelo.setRowCount(0);
+        for (Lote lote : lotesListados) {
+            modelo.addRow(new Object[] {
+                lote.getId(),
+                descricao(lote.getProduto()),
+                Formatos.data(lote.getDataValidade()),
+                diasRestantes(lote),
+                Formatos.quantidade(lote.getSaldoAtual()),
+                lote.getProduto().getUnidadeMedida()
+            });
+        }
+    }
+ 
+    private String diasRestantes(Lote lote) {
+        long dias = lote.diasParaVencer();
+ 
+        if (dias < 0) {
+            return "Vencido";
+        }
+        if (dias == 0) {
+            return "Vence hoje";
+        }
+        return String.valueOf(dias);
+    }
+ 
+    // Nome, conteúdo e marca, para distinguir produtos parecidos (a unidade já tem coluna própria)
+    private String descricao(Produto produto) {
+        String texto = produto.getNome();
+ 
+        if (!produto.getConteudo().isEmpty()) {
+            texto += " - " + produto.getConteudo();
+        }
+        if (!produto.getMarca().isEmpty()) {
+            texto += " - " + produto.getMarca();
+        }
+        return texto;
+    }
+ 
+    // ---------- Mensagens ----------
+ 
+    private void tratarErro(RuntimeException e) {
+        if (e instanceof UncheckedIOException) {
+            JOptionPane.showMessageDialog(this,
+                    "Não foi possível acessar os arquivos de dados.\n" + e.getMessage(),
+                    "Erro", JOptionPane.ERROR_MESSAGE);
+        } else {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Atenção", JOptionPane.WARNING_MESSAGE);
+        }
     }
 
     /**

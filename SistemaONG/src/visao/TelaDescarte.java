@@ -4,6 +4,22 @@
  */
 package visao;
 
+import dao.DescarteDao;
+import dao.LoteDao;
+import java.io.UncheckedIOException;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.ListSelectionModel;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.table.DefaultTableModel;
+import models.Descarte;
+import models.ItemDescarte;
+import models.Lote; 
+
 /**
  *
  * @author davit
@@ -12,11 +28,318 @@ public class TelaDescarte extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaDescarte.class.getName());
 
+     // Acesso aos dados
+    private final DescarteDao descarteDao = new DescarteDao();
+    private final LoteDao loteDao = new LoteDao();
+ 
+    // Lotes da caixa de seleção, na mesma ordem
+    private List<Lote> lotes = new ArrayList<>();
+ 
+    // Itens do descarte que está sendo montado, na mesma ordem da tabela de itens
+    private final List<ItemDescarte> itens = new ArrayList<>();
+ 
+    // Descartes exibidos na tabela da aba Listar, na mesma ordem das linhas
+    private final List<Descarte> descartesListados = new ArrayList<>();
+ 
+    // Motivo em uso. A caixa de lotes depende dele: vencidos para "Vencido", os demais para "Impróprio..."
+    private String motivoAtual;
+    private boolean ignorarTrocaDeMotivo = false;
+ 
     /**
      * Creates new form telaDescarte
      */
     public TelaDescarte() {
         initComponents();
+        configurarEventos();
+        limparFormulario();
+        carregarHistorico();
+    }
+ 
+    // ---------- Eventos ----------
+ 
+    private void configurarEventos() {
+        // Tabelas sem edição e com uma linha selecionada por vez
+        tabelaItensDescarte.setDefaultEditor(Object.class, null);
+        tabelaItensDescarte.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tabelaDescartes.setDefaultEditor(Object.class, null);
+        tabelaDescartes.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+ 
+        // Aba Descarte
+        comboMotivoDescarte.addActionListener(e -> trocarMotivo());
+        botaoAdicionarItemDescarte.addActionListener(e -> adicionarItem());
+        botaoRemoverItemDescarte.addActionListener(e -> removerItem());
+        botaoSalvarDescarte.addActionListener(e -> salvar());
+        botaoLimparDescarte.addActionListener(e -> limparFormulario());
+        botaoVoltarCadastroDescarte.addActionListener(e -> dispose());
+ 
+        // Aba Listar
+        botaoDetalhesDescarte.addActionListener(e -> verDetalhes());
+        botaoVoltarListagemDescarte.addActionListener(e -> dispose());
+ 
+        // Filtra a tabela enquanto o usuário digita no campo Buscar
+        textoBuscarDescarte.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                carregarHistorico();
+            }
+ 
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                carregarHistorico();
+            }
+ 
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                carregarHistorico();
+            }
+        });
+    }
+ 
+    // ---------- Aba Descarte ----------
+ 
+    // Trocar o motivo muda os lotes possíveis, então os itens já adicionados deixam de valer (RN10)
+    private void trocarMotivo() {
+        String novo = (String) comboMotivoDescarte.getSelectedItem();
+ 
+        if (ignorarTrocaDeMotivo || novo == null || novo.equals(motivoAtual)) {
+            return;
+        }
+ 
+        if (!itens.isEmpty()) {
+            int resposta = JOptionPane.showConfirmDialog(this,
+                    "Trocar o motivo remove os itens já adicionados.\nDeseja continuar?",
+                    "Confirmar", JOptionPane.YES_NO_OPTION);
+            if (resposta != JOptionPane.YES_OPTION) {
+                ignorarTrocaDeMotivo = true;
+                comboMotivoDescarte.setSelectedItem(motivoAtual);
+                ignorarTrocaDeMotivo = false;
+                return;
+            }
+            itens.clear();
+            mostrarItens();
+        }
+ 
+        motivoAtual = novo;
+        carregarLotes();
+    }
+ 
+    // Lotes que podem ser descartados com o motivo escolhido, descontando o que já está na tabela
+    private void carregarLotes() {
+        List<Lote> candidatos = new ArrayList<>();
+        BigDecimal sobra;
+ 
+        comboLoteDescarte.removeAllItems();
+        lotes = new ArrayList<>();
+ 
+        try {
+            if (DescarteDao.MOTIVO_VENCIDO.equals(motivoAtual)) {
+                candidatos = loteDao.listarVencidos();
+            } else {
+                for (Lote lote : loteDao.listarComSaldo()) {
+                    if (!lote.estaVencido()) {
+                        candidatos.add(lote);
+                    }
+                }
+            }
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+ 
+        for (Lote lote : candidatos) {
+            sobra = lote.getSaldoAtual().subtract(quantidadeDoLote(lote.getId()));
+            if (sobra.signum() > 0) {
+                lotes.add(lote);
+                comboLoteDescarte.addItem("Lote " + lote.getId() + " - " + Formatos.produto(lote.getProduto())
+                        + " | validade " + Formatos.data(lote.getDataValidade())
+                        + " | saldo " + Formatos.quantidade(sobra));
+            }
+        }
+    }
+ 
+    private BigDecimal quantidadeDoLote(int idLote) {
+        BigDecimal total = BigDecimal.ZERO;
+ 
+        for (ItemDescarte item : itens) {
+            if (item.getLote().getId() == idLote) {
+                total = total.add(item.getQuantidade());
+            }
+        }
+        return total;
+    }
+ 
+    private void adicionarItem() {
+        int posicao = comboLoteDescarte.getSelectedIndex();
+        Lote lote;
+        BigDecimal quantidade;
+        BigDecimal jaAdicionado;
+        BigDecimal total;
+ 
+        if (posicao < 0) {
+            avisar("Não há lotes disponíveis para este motivo.");
+            return;
+        }
+        lote = lotes.get(posicao);
+ 
+        try {
+            quantidade = Formatos.lerQuantidade(textoQuantidadeDescarte.getText());
+            descarteDao.validarItem(lote, motivoAtual, quantidade);
+ 
+            // Se o lote já está na tabela, soma as quantidades em uma linha só
+            jaAdicionado = quantidadeDoLote(lote.getId());
+            total = quantidade.add(jaAdicionado);
+            if (total.compareTo(lote.getSaldoAtual()) > 0) {
+                throw new IllegalStateException("Saldo insuficiente no lote " + lote.getId()
+                        + ". Ainda é possível descartar "
+                        + Formatos.quantidade(lote.getSaldoAtual().subtract(jaAdicionado))
+                        + " " + lote.getProduto().getUnidadeMedida() + ".");
+            }
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+ 
+        itens.removeIf(item -> item.getLote().getId() == lote.getId());
+        itens.add(new ItemDescarte(0, total, lote));
+        mostrarItens();
+        carregarLotes();
+        textoQuantidadeDescarte.setText("");
+        textoQuantidadeDescarte.requestFocusInWindow();
+    }
+ 
+    private void removerItem() {
+        int linha = tabelaItensDescarte.getSelectedRow();
+ 
+        if (linha < 0) {
+            avisar("Selecione um item na tabela.");
+            return;
+        }
+        itens.remove(tabelaItensDescarte.convertRowIndexToModel(linha));
+        mostrarItens();
+        carregarLotes();
+    }
+ 
+    private void mostrarItens() {
+        DefaultTableModel modelo = (DefaultTableModel) tabelaItensDescarte.getModel();
+ 
+        modelo.setRowCount(0);
+        for (ItemDescarte item : itens) {
+            modelo.addRow(new Object[] {
+                item.getLote().getId(),
+                Formatos.produto(item.getLote().getProduto()),
+                Formatos.quantidade(item.getQuantidade()),
+                Formatos.data(item.getLote().getDataValidade())
+            });
+        }
+    }
+ 
+    private void salvar() {
+        Descarte descarte;
+ 
+        try {
+            descarte = new Descarte(0,
+                    Formatos.lerData(textoDataDescarte.getText(), "data do descarte"), motivoAtual);
+            for (ItemDescarte item : itens) {
+                descarte.adicionarItem(item);
+            }
+            descarteDao.registrar(descarte);
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+ 
+        JOptionPane.showMessageDialog(this, "Descarte " + descarte.getId() + " registrado com sucesso!");
+        limparFormulario();
+        carregarHistorico();
+    }
+ 
+    // Esvazia o formulário, volta ao primeiro motivo e sugere a data de hoje
+    private void limparFormulario() {
+        textoDataDescarte.setText(Formatos.data(LocalDate.now()));
+        textoQuantidadeDescarte.setText("");
+        itens.clear();
+        mostrarItens();
+ 
+        ignorarTrocaDeMotivo = true;
+        comboMotivoDescarte.setSelectedIndex(0);
+        ignorarTrocaDeMotivo = false;
+        motivoAtual = (String) comboMotivoDescarte.getSelectedItem();
+ 
+        carregarLotes();
+    }
+ 
+    // ---------- Aba Listar ----------
+ 
+    private void carregarHistorico() {
+        DefaultTableModel modelo = (DefaultTableModel) tabelaDescartes.getModel();
+        String procurado = Formatos.semAcentos(textoBuscarDescarte.getText().trim());
+        List<Descarte> descartes;
+        String texto;
+ 
+        modelo.setRowCount(0);
+        descartesListados.clear();
+ 
+        try {
+            descartes = descarteDao.listar();
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+ 
+        for (Descarte descarte : descartes) {
+            // A busca olha o código, a data, o motivo e o nome dos produtos
+            texto = descarte.getId() + " " + Formatos.data(descarte.getDataDescarte()) + " " + descarte.getMotivo();
+            for (ItemDescarte item : descarte.getItens()) {
+                texto += " " + item.getLote().getProduto().getNome();
+            }
+ 
+            if (Formatos.semAcentos(texto).contains(procurado)) {
+                descartesListados.add(descarte);
+                modelo.addRow(new Object[] {
+                    descarte.getId(),
+                    Formatos.data(descarte.getDataDescarte()),
+                    descarte.getMotivo(),
+                    descarte.getItens().size()
+                });
+            }
+        }
+    }
+ 
+    private void verDetalhes() {
+        int linha = tabelaDescartes.getSelectedRow();
+        Descarte descarte;
+        String texto;
+ 
+        if (linha < 0) {
+            avisar("Selecione um descarte na tabela.");
+            return;
+        }
+ 
+        descarte = descartesListados.get(tabelaDescartes.convertRowIndexToModel(linha));
+        texto = "Descarte " + descarte.getId() + " - " + Formatos.data(descarte.getDataDescarte())
+                + "\nMotivo: " + descarte.getMotivo() + "\n";
+        for (ItemDescarte item : descarte.getItens()) {
+            texto += "\nLote " + item.getLote().getId() + ": " + item.getLote().getProduto().getNome()
+                    + " | quantidade " + Formatos.quantidade(item.getQuantidade())
+                    + " | validade " + Formatos.data(item.getLote().getDataValidade());
+        }
+        JOptionPane.showMessageDialog(this, texto, "Detalhes", JOptionPane.INFORMATION_MESSAGE);
+    }
+ 
+    // ---------- Mensagens ----------
+ 
+    private void avisar(String mensagem) {
+        JOptionPane.showMessageDialog(this, mensagem, "Atenção", JOptionPane.WARNING_MESSAGE);
+    }
+ 
+    private void tratarErro(RuntimeException e) {
+        if (e instanceof UncheckedIOException) {
+            JOptionPane.showMessageDialog(this,
+                    "Não foi possível acessar os arquivos de dados.\n" + e.getMessage(),
+                    "Erro", JOptionPane.ERROR_MESSAGE);
+        } else {
+            avisar(e.getMessage());
+        }
     }
 
     /**
