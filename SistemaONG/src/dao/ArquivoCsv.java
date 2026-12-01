@@ -33,6 +33,8 @@ public final class ArquivoCsv {
     public static final String ITENS_DISTRIBUICAO = "itens_distribuicao.csv";
     public static final String DESCARTES = "descartes.csv";
     public static final String ITENS_DESCARTE = "itens_descarte.csv";
+    // Códigos internos já usados, para nunca repetir um deles (RN04)
+    public static final String CODIGOS_INTERNOS = "codigos_internos.csv";
     
     // Carga inicial de produtos (única que vai para o repositório)
     public static final String PRODUTOS_SEED = "produtos_seed.csv";
@@ -53,6 +55,7 @@ public final class ArquivoCsv {
         CABECALHOS.put(ITENS_DISTRIBUICAO, "id;idDistribuicao;idLote;quantidade");
         CABECALHOS.put(DESCARTES, "id;dataDescarte;motivo");
         CABECALHOS.put(ITENS_DESCARTE, "id;idDescarte;idLote;quantidade");
+        CABECALHOS.put(CODIGOS_INTERNOS, "numero");
     }
 
     private ArquivoCsv() {

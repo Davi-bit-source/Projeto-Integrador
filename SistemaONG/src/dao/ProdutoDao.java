@@ -22,6 +22,9 @@ public class ProdutoDao {
     // Unidades aceitas (RN07). São exatamente os valores gravados no CSV.
     public static final List<String> UNIDADES_VALIDAS = List.of("un", "pacote", "kg", "L");
 
+    // Começo dos códigos gerados pelo sistema (INT-0001)
+    private static final String PREFIXO_INTERNO = "INT-";
+
     // Índices das colunas do lotes.csv usadas na exclusão (RN11)
     private static final int LOTE_ID_PRODUTO = 1;
     private static final int LOTE_SALDO_ATUAL = 5;
@@ -81,13 +84,23 @@ public class ProdutoDao {
     // ---------- Alterações ----------
 
     /**
-     * Cadastra um produto novo. O id informado é ignorado: o DAO define o
-     * próximo id livre e o grava no próprio objeto recebido (setId).
+     * Cadastra um produto novo com código de barras. O id informado é ignorado: o
+     * DAO define o próximo id livre e o grava no próprio objeto recebido (setId).
+     * Código de uso interno de loja (prefixo 20 a 29) é trocado por um código
+     * interno (RN03).
      */
     public void cadastrar(Produto produto) {
-        validar(produto);
+        List<Produto> produtos;
 
-        List<Produto> produtos = listar();
+        validar(produto);
+        exigirNaoSerInterno(produto.getCodigo());
+
+        if (usaPrefixoDeLoja(produto.getCodigo())) {
+            cadastrarSemCodigo(produto);
+            return;
+        }
+
+        produtos = listar();
         exigirCodigoUnico(produtos, produto);
 
         produto.setId(proximoId(produtos));
@@ -95,19 +108,88 @@ public class ProdutoDao {
         gravar(produtos);
     }
 
+    /**
+     * Cadastra um produto sem código de barras (RF03). O código informado é
+     * ignorado: o DAO gera o próximo código interno e o grava no objeto recebido.
+     */
+    public void cadastrarSemCodigo(Produto produto) {
+        List<Produto> produtos;
+
+        validarDados(produto);
+
+        produtos = listar();
+        produto.setId(proximoId(produtos));
+        produto.setCodigo(gerarCodigoInterno(produtos));
+        produtos.add(produto);
+        gravar(produtos);
+    }
+
     /** Atualiza o produto que tem o mesmo id do objeto recebido. */
     public void atualizar(Produto produto) {
-        validar(produto);
+        List<Produto> produtos;
+        int posicao;
 
-        List<Produto> produtos = listar();
-        int posicao = posicaoDoId(produtos, produto.getId());
+        validarDados(produto);
+
+        produtos = listar();
+        posicao = posicaoDoId(produtos, produto.getId());
         if (posicao < 0) {
             throw new IllegalArgumentException("Produto não encontrado.");
+        }
+        produto.validarCodigo();
+
+        // As regras abaixo só valem quando o código mudou
+        if (!produto.getCodigo().equals(produtos.get(posicao).getCodigo())) {
+            exigirNaoSerInterno(produto.getCodigo());
+            if (usaPrefixoDeLoja(produto.getCodigo())) {
+                atualizarSemCodigo(produto);
+                return;
+            }
         }
         exigirCodigoUnico(produtos, produto);
 
         produtos.set(posicao, produto);
         gravar(produtos);
+    }
+
+    /**
+     * Atualiza um produto que fica sem código de barras. Se ele já tem código
+     * interno, o código é mantido; se não tem, um novo é gerado.
+     */
+    public void atualizarSemCodigo(Produto produto) {
+        List<Produto> produtos;
+        int posicao;
+        String codigoAnterior;
+
+        validarDados(produto);
+
+        produtos = listar();
+        posicao = posicaoDoId(produtos, produto.getId());
+        if (posicao < 0) {
+            throw new IllegalArgumentException("Produto não encontrado.");
+        }
+
+        codigoAnterior = produtos.get(posicao).getCodigo();
+        if (codigoInterno(codigoAnterior)) {
+            produto.setCodigo(codigoAnterior);
+        } else {
+            produto.setCodigo(gerarCodigoInterno(produtos));
+        }
+
+        produtos.set(posicao, produto);
+        gravar(produtos);
+    }
+
+    // ---------- Códigos ----------
+
+    /** Verdadeiro para os códigos gerados pelo sistema (INT-0001). */
+    public static boolean codigoInterno(String codigo) {
+        return codigo != null && codigo.startsWith(PREFIXO_INTERNO);
+    }
+
+    /** Verdadeiro para códigos de barras de uso interno de loja: prefixo 20 a 29 (RN03). */
+    public static boolean usaPrefixoDeLoja(String codigo) {
+        return codigo != null && codigo.trim().matches("2\\d{7}|2\\d{12}");
     }
 
     /**
@@ -124,6 +206,11 @@ public class ProdutoDao {
             throw new IllegalStateException("Este produto possui lotes com saldo e não pode ser excluído.");
         }
 
+        // Guarda o código interno do produto excluído para ele não ser reaproveitado
+        if (codigoInterno(produtos.get(posicao).getCodigo())) {
+            registrarCodigoUsado(numeroDoCodigo(produtos.get(posicao).getCodigo()));
+        }
+
         produtos.remove(posicao);
         gravar(produtos);
     }
@@ -131,6 +218,14 @@ public class ProdutoDao {
     // ---------- Apoio ----------
 
     private void validar(Produto produto) {
+        validarDados(produto);
+
+        // RN02: 8 ou 13 dígitos e dígito verificador correto (ou código interno)
+        produto.validarCodigo();
+    }
+
+    // Confere tudo, menos o código
+    private void validarDados(Produto produto) {
         if (produto == null) {
             throw new IllegalArgumentException("Produto inválido.");
         }
@@ -151,9 +246,43 @@ public class ProdutoDao {
         validarTexto("nome", produto.getNome());
         validarTexto("conteúdo", produto.getConteudo());
         validarTexto("marca", produto.getMarca());
+    }
 
-        // RN02: 8 ou 13 dígitos e dígito verificador correto
-        produto.validarCodigo();
+    // O código interno só pode ser criado pelo sistema, nunca digitado
+    private void exigirNaoSerInterno(String codigo) {
+        if (codigoInterno(codigo)) {
+            throw new IllegalArgumentException(
+                    "O código interno é gerado pelo sistema. Marque \"Sem código de barras\".");
+        }
+    }
+
+    /**
+     * Gera o próximo código interno (RN04): um a mais que o maior número já usado,
+     * considerando o codigos_internos.csv e os produtos cadastrados. O número é
+     * registrado antes de ser entregue, por isso nunca se repete.
+     */
+    private String gerarCodigoInterno(List<Produto> produtos) {
+        int maior = ArquivoCsv.proximoId(ArquivoCsv.ler(ArquivoCsv.CODIGOS_INTERNOS)) - 1;
+
+        for (Produto produto : produtos) {
+            if (codigoInterno(produto.getCodigo())) {
+                maior = Math.max(maior, numeroDoCodigo(produto.getCodigo()));
+            }
+        }
+
+        registrarCodigoUsado(maior + 1);
+        return String.format("%s%04d", PREFIXO_INTERNO, maior + 1);
+    }
+
+    private void registrarCodigoUsado(int numero) {
+        List<String[]> usados = ArquivoCsv.ler(ArquivoCsv.CODIGOS_INTERNOS);
+
+        usados.add(new String[] {String.valueOf(numero)});
+        ArquivoCsv.gravar(ArquivoCsv.CODIGOS_INTERNOS, usados);
+    }
+
+    private int numeroDoCodigo(String codigo) {
+        return Integer.parseInt(codigo.substring(PREFIXO_INTERNO.length()));
     }
 
     private void validarTexto(String campo, String valor) {

@@ -70,7 +70,12 @@ public class Produto {
     // Métodos da Classe Produto
     
     public void validarCodigo(){
-        
+
+        // Código interno (INT-0001), de item sem código de barras: não tem dígito verificador
+        if (codigo != null && codigo.matches("INT-\\d{4,}")){
+            return;
+        }
+
         /*
         O método matches verifica se uma String corresponde a uma expressão regular, no caso
         esse método garante que o código tenha obrigatoriamente 8 ou 13 digitos, se não tiver ele lança uma exceção.

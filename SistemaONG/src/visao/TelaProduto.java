@@ -48,6 +48,7 @@ public class TelaProduto extends javax.swing.JFrame {
         botaoLimparProduto.addActionListener(e -> limparFormulario());
         botaoCancelarProduto.addActionListener(e -> cancelar());
         botaoVoltarCadastro.addActionListener(e -> voltar());
+        caixaSemCodigo.addActionListener(e -> atualizarCampoCodigo());
  
         // Aba Listar
         botaoEditarProduto.addActionListener(e -> editarSelecionado());
@@ -80,37 +81,81 @@ public class TelaProduto extends javax.swing.JFrame {
  
     private void salvar() {
         int id = (produtoEmEdicao == null) ? 0 : produtoEmEdicao.getId();
+        boolean semCodigo = caixaSemCodigo.isSelected();
+        // Sem código de barras, o campo vai vazio e o DAO gera o código interno
+        String codigo = semCodigo ? "" : textoEAN.getText().trim();
         Produto produto = new Produto(id,
-                textoEAN.getText().trim(),
+                codigo,
                 textoNome.getText().trim(),
                 textoConteudoProduto.getText().trim(),
                 textoMarcaProduto.getText().trim(),
                 (String) Unidades.getSelectedItem());
- 
+        String mensagem;
+
         try {
-            // Valida o código antes, para o aviso de prefixo só aparecer em códigos válidos
-            produto.validarCodigo();
-            if (!confirmarPrefixo(produto.getCodigo())) {
-                return;
+            if (!semCodigo) {
+                // Valida o código antes, para o aviso de prefixo só aparecer em códigos válidos
+                produto.validarCodigo();
+                if (!confirmarPrefixo(produto.getCodigo())) {
+                    return;
+                }
             }
- 
+
             if (produtoEmEdicao == null) {
-                produtoDao.cadastrar(produto);
-                JOptionPane.showMessageDialog(this, "Produto cadastrado com sucesso!");
+                if (semCodigo) {
+                    produtoDao.cadastrarSemCodigo(produto);
+                } else {
+                    produtoDao.cadastrar(produto);
+                }
+                mensagem = "Produto cadastrado com sucesso!";
             } else {
-                produtoDao.atualizar(produto);
-                JOptionPane.showMessageDialog(this, "Produto atualizado com sucesso!");
+                if (semCodigo) {
+                    produtoDao.atualizarSemCodigo(produto);
+                } else {
+                    produtoDao.atualizar(produto);
+                }
+                mensagem = "Produto atualizado com sucesso!";
             }
- 
+
+            // Mostra o código gerado, para ele ser anotado no item
+            if (ProdutoDao.codigoInterno(produto.getCodigo())) {
+                mensagem += "\nCódigo interno: " + produto.getCodigo();
+            }
+            JOptionPane.showMessageDialog(this, mensagem);
+
             limparFormulario();
             carregarTabela();
         } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
             tratarErro(e);
         }
     }
- 
-    // RN03: EAN-13 que não começa com 789 ou 790 gera só um aviso (pode ser produto importado)
+
+    // Item sem código de barras: o campo fica desativado e mostra o código interno, se já houver
+    private void atualizarCampoCodigo() {
+        boolean semCodigo = caixaSemCodigo.isSelected();
+        boolean temCodigoInterno = produtoEmEdicao != null
+                && ProdutoDao.codigoInterno(produtoEmEdicao.getCodigo());
+
+        textoEAN.setEnabled(!semCodigo);
+        if (semCodigo) {
+            textoEAN.setText(temCodigoInterno ? produtoEmEdicao.getCodigo() : "");
+        } else if (ProdutoDao.codigoInterno(textoEAN.getText())) {
+            textoEAN.setText("");
+        }
+    }
+
+    // RN03: prefixo 20 a 29 recebe código interno; EAN-13 que não começa com 789 ou 790 gera só um aviso
     private boolean confirmarPrefixo(String codigo) {
+        boolean mudou = produtoEmEdicao == null || !produtoEmEdicao.getCodigo().equals(codigo);
+
+        if (ProdutoDao.usaPrefixoDeLoja(codigo)) {
+            if (mudou) {
+                JOptionPane.showMessageDialog(this,
+                        "Códigos que começam com 20 a 29 são de uso interno de lojas.\n"
+                        + "O produto vai receber um código interno do sistema.");
+            }
+            return true;
+        }
         if (codigo.length() == 13 && !codigo.startsWith("789") && !codigo.startsWith("790")) {
             int resposta = JOptionPane.showConfirmDialog(this,
                     "O código não começa com 789 ou 790 (prefixo do Brasil).\n"
@@ -120,10 +165,12 @@ public class TelaProduto extends javax.swing.JFrame {
         }
         return true;
     }
- 
+
     // Limpa os campos e volta ao modo de cadastro de produto novo
     private void limparFormulario() {
         produtoEmEdicao = null;
+        caixaSemCodigo.setSelected(false);
+        textoEAN.setEnabled(true);
         textoEAN.setText("");
         textoNome.setText("");
         textoConteudoProduto.setText("");
@@ -172,6 +219,8 @@ public class TelaProduto extends javax.swing.JFrame {
         }
  
         produtoEmEdicao = produto;
+        caixaSemCodigo.setSelected(ProdutoDao.codigoInterno(produto.getCodigo()));
+        textoEAN.setEnabled(!caixaSemCodigo.isSelected());
         textoEAN.setText(produto.getCodigo());
         textoNome.setText(produto.getNome());
         textoConteudoProduto.setText(produto.getConteudo());
@@ -252,6 +301,7 @@ public class TelaProduto extends javax.swing.JFrame {
         jLabel5 = new javax.swing.JLabel();
         jLabel6 = new javax.swing.JLabel();
         textoEAN = new javax.swing.JTextField();
+        caixaSemCodigo = new javax.swing.JCheckBox();
         textoNome = new javax.swing.JTextField();
         Unidades = new javax.swing.JComboBox<>();
         botaoSalvarProduto = new javax.swing.JButton();
@@ -285,6 +335,8 @@ public class TelaProduto extends javax.swing.JFrame {
         textoEAN.setBackground(new java.awt.Color(204, 204, 204));
         textoEAN.setForeground(new java.awt.Color(204, 204, 204));
 
+        caixaSemCodigo.setText("Sem código de barras");
+
         textoNome.setBackground(new java.awt.Color(204, 204, 204));
 
         Unidades.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "un", "pacote", "kg", "L" }));
@@ -315,6 +367,7 @@ public class TelaProduto extends javax.swing.JFrame {
                         .addComponent(jLabel6)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(Unidades, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(caixaSemCodigo)
                     .addGroup(jPanel2Layout.createSequentialGroup()
                         .addComponent(botaoSalvarProduto)
                         .addGap(18, 18, 18)
@@ -348,7 +401,9 @@ public class TelaProduto extends javax.swing.JFrame {
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel3)
                     .addComponent(textoEAN, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(caixaSemCodigo)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel4)
                     .addComponent(textoNome, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -510,6 +565,7 @@ public class TelaProduto extends javax.swing.JFrame {
     private javax.swing.JButton botaoSalvarProduto;
     private javax.swing.JButton botaoVoltarCadastro;
     private javax.swing.JButton botaoVoltarListagem;
+    private javax.swing.JCheckBox caixaSemCodigo;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;

@@ -4,6 +4,21 @@
  */
 package visao;
 
+import dao.DoacaoDao;
+import dao.ProdutoDao;
+import java.io.UncheckedIOException;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.ListSelectionModel;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.table.DefaultTableModel;
+import models.Doacao;
+import models.Lote;
+import models.Produto;
+
 /**
  *
  * @author davit
@@ -12,11 +27,231 @@ public class TelaDoacao extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaDoacao.class.getName());
 
+    // Acesso aos dados
+    private final DoacaoDao doacaoDao = new DoacaoDao();
+    private final ProdutoDao produtoDao = new ProdutoDao();
+
+    // Produtos da caixa de seleção, na mesma ordem
+    private List<Produto> produtos = new ArrayList<>();
+
+    // Lotes da doação que está sendo montada, na mesma ordem da tabela de itens
+    private final List<Lote> itens = new ArrayList<>();
+
+    // Doações exibidas na tabela da aba Listar, na mesma ordem das linhas
+    private final List<Doacao> doacoesListadas = new ArrayList<>();
+
     /**
      * Creates new form telaDoacao
      */
     public TelaDoacao() {
         initComponents();
+        configurarEventos();
+        limparFormulario();
+        carregarHistorico();
+    }
+
+    // ---------- Eventos ----------
+
+    private void configurarEventos() {
+        // Tabelas sem edição e com uma linha selecionada por vez
+        tabelaDoacoes.setDefaultEditor(Object.class, null);
+        tabelaDoacoes.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tabelaItensDoacao.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+
+        // Aba Doação
+        botaoAdicionarItemDoacao.addActionListener(e -> adicionarItem());
+        botaoRemoverItemDoacao.addActionListener(e -> removerItem());
+        botaoSalvarDoacao.addActionListener(e -> salvar());
+        botaoLimparDoacao.addActionListener(e -> limparFormulario());
+        botaoVoltarCadastroDoacao.addActionListener(e -> dispose());
+
+        // Aba Listar
+        botaoDetalhesDoacao.addActionListener(e -> verDetalhes());
+        botaoVoltarListagemDoacao.addActionListener(e -> dispose());
+
+        // Filtra a tabela enquanto o usuário digita no campo Buscar
+        textoBuscarDoacao.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                carregarHistorico();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                carregarHistorico();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                carregarHistorico();
+            }
+        });
+    }
+
+    // ---------- Aba Doação ----------
+
+    private void carregarProdutos() {
+        comboProdutoDoacao.removeAllItems();
+        try {
+            produtos = produtoDao.listar();
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+        for (Produto produto : produtos) {
+            comboProdutoDoacao.addItem(Formatos.produto(produto));
+        }
+    }
+
+    private void adicionarItem() {
+        int posicao = comboProdutoDoacao.getSelectedIndex();
+        Lote lote;
+
+        if (posicao < 0) {
+            avisar("Cadastre um produto antes de registrar a doação.");
+            return;
+        }
+
+        try {
+            lote = new Lote(0,
+                    Formatos.lerData(textoValidadeDoacao.getText(), "data de validade"),
+                    Formatos.lerQuantidade(textoQuantidadeDoacao.getText()),
+                    produtos.get(posicao));
+            doacaoDao.validarItem(lote);
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+
+        itens.add(lote);
+        mostrarItens();
+        textoQuantidadeDoacao.setText("");
+        textoValidadeDoacao.setText("");
+        textoQuantidadeDoacao.requestFocusInWindow();
+    }
+
+    private void removerItem() {
+        int linha = tabelaItensDoacao.getSelectedRow();
+
+        if (linha < 0) {
+            avisar("Selecione um item na tabela.");
+            return;
+        }
+        itens.remove(tabelaItensDoacao.convertRowIndexToModel(linha));
+        mostrarItens();
+    }
+
+    private void mostrarItens() {
+        DefaultTableModel modelo = (DefaultTableModel) tabelaItensDoacao.getModel();
+
+        modelo.setRowCount(0);
+        for (Lote lote : itens) {
+            modelo.addRow(new Object[] {
+                lote.getProduto().getNome(),
+                Formatos.quantidade(lote.getQuantidadeInicial()),
+                Formatos.data(lote.getDataValidade())
+            });
+        }
+    }
+
+    private void salvar() {
+        Doacao doacao;
+
+        try {
+            doacao = new Doacao(0, Formatos.lerData(textoDataDoacao.getText(), "data da doação"));
+            for (Lote lote : itens) {
+                doacao.adicionarLote(lote);
+            }
+            doacaoDao.registrar(doacao);
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+
+        JOptionPane.showMessageDialog(this, "Doação " + doacao.getId() + " registrada com sucesso!");
+        limparFormulario();
+        carregarHistorico();
+    }
+
+    // Esvazia o formulário e sugere a data de hoje
+    private void limparFormulario() {
+        textoDataDoacao.setText(Formatos.data(LocalDate.now()));
+        textoQuantidadeDoacao.setText("");
+        textoValidadeDoacao.setText("");
+        itens.clear();
+        mostrarItens();
+        carregarProdutos();
+    }
+
+    // ---------- Aba Listar ----------
+
+    private void carregarHistorico() {
+        DefaultTableModel modelo = (DefaultTableModel) tabelaDoacoes.getModel();
+        String procurado = textoBuscarDoacao.getText().trim().toLowerCase();
+        List<Doacao> doacoes;
+        String texto;
+
+        modelo.setRowCount(0);
+        doacoesListadas.clear();
+        try {
+            doacoes = doacaoDao.listar();
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+
+        for (Doacao doacao : doacoes) {
+            // A busca olha o código, a data e o nome dos produtos
+            texto = doacao.getId() + " " + Formatos.data(doacao.getDataRecebimento());
+            for (Lote lote : doacao.getLotes()) {
+                texto += " " + lote.getProduto().getNome();
+            }
+            if (texto.toLowerCase().contains(procurado)) {
+                doacoesListadas.add(doacao);
+                modelo.addRow(new Object[] {
+                    doacao.getId(),
+                    Formatos.data(doacao.getDataRecebimento()),
+                    doacao.getLotes().size()
+                });
+            }
+        }
+    }
+
+    private void verDetalhes() {
+        int linha = tabelaDoacoes.getSelectedRow();
+        Doacao doacao;
+        String texto;
+
+        if (linha < 0) {
+            avisar("Selecione uma doação na tabela.");
+            return;
+        }
+
+        doacao = doacoesListadas.get(tabelaDoacoes.convertRowIndexToModel(linha));
+        texto = "Doação " + doacao.getId() + " - " + Formatos.data(doacao.getDataRecebimento()) + "\n";
+        for (Lote lote : doacao.getLotes()) {
+            texto += "\nLote " + lote.getId() + ": " + lote.getProduto().getNome()
+                    + " | quantidade " + Formatos.quantidade(lote.getQuantidadeInicial())
+                    + " | validade " + Formatos.data(lote.getDataValidade())
+                    + " | saldo " + Formatos.quantidade(lote.getSaldoAtual());
+        }
+        JOptionPane.showMessageDialog(this, texto, "Detalhes", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    // ---------- Mensagens ----------
+
+    private void avisar(String mensagem) {
+        JOptionPane.showMessageDialog(this, mensagem, "Atenção", JOptionPane.WARNING_MESSAGE);
+    }
+
+    private void tratarErro(RuntimeException e) {
+        if (e instanceof UncheckedIOException) {
+            JOptionPane.showMessageDialog(this,
+                    "Não foi possível acessar os arquivos de dados.\n" + e.getMessage(),
+                    "Erro", JOptionPane.ERROR_MESSAGE);
+        } else {
+            avisar(e.getMessage());
+        }
     }
 
     /**
@@ -128,7 +363,7 @@ public class TelaDoacao extends javax.swing.JFrame {
                             .addGroup(jPanel1Layout.createSequentialGroup()
                                 .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 53, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(comboProdutoDoacao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addComponent(comboProdutoDoacao, javax.swing.GroupLayout.PREFERRED_SIZE, 285, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addGroup(jPanel1Layout.createSequentialGroup()
                                 .addComponent(jLabel4)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)

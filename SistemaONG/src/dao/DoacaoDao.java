@@ -74,12 +74,39 @@ public class DoacaoDao {
         }
     }
 
+    /**
+     * Confere um lote antes de entrar no estoque (RN05, RN06 e RN07). A tela usa
+     * este método ao adicionar o item, e o registrar() confere de novo.
+     */
+    public void validarItem(Lote lote) {
+        Produto produto;
+
+        if (lote == null || lote.getProduto() == null) {
+            throw new IllegalArgumentException("Todo lote deve ter um produto.");
+        }
+
+        // RN05: o produto precisa estar cadastrado
+        produto = produtoDao.buscarPorId(lote.getProduto().getId());
+        if (produto == null) {
+            throw new IllegalArgumentException("Produto não cadastrado.");
+        }
+
+        // RN06: não entra no estoque o que já está vencido
+        if (lote.getDataValidade() == null) {
+            throw new IllegalArgumentException("A data de validade é obrigatória.");
+        }
+        if (lote.getDataValidade().isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException(
+                    "O produto " + produto.getNome() + " está vencido e não pode entrar no estoque.");
+        }
+
+        LoteDao.validarQuantidade(lote.getQuantidadeInicial(), produto);
+    }
+
     // ---------- Apoio ----------
 
     // Confere tudo antes de gravar qualquer coisa
     private void validar(Doacao doacao) {
-        Produto produto;
-
         if (doacao == null) {
             throw new IllegalArgumentException("Doação inválida.");
         }
@@ -91,26 +118,7 @@ public class DoacaoDao {
         }
 
         for (Lote lote : doacao.getLotes()) {
-            if (lote == null || lote.getProduto() == null) {
-                throw new IllegalArgumentException("Todo lote deve ter um produto.");
-            }
-
-            // RN05: o produto precisa estar cadastrado
-            produto = produtoDao.buscarPorId(lote.getProduto().getId());
-            if (produto == null) {
-                throw new IllegalArgumentException("Produto não cadastrado.");
-            }
-
-            // RN06: não entra no estoque o que já está vencido
-            if (lote.getDataValidade() == null) {
-                throw new IllegalArgumentException("A data de validade é obrigatória.");
-            }
-            if (lote.getDataValidade().isBefore(LocalDate.now())) {
-                throw new IllegalArgumentException(
-                        "O produto " + produto.getNome() + " está vencido e não pode entrar no estoque.");
-            }
-
-            LoteDao.validarQuantidade(lote.getQuantidadeInicial(), produto);
+            validarItem(lote);
         }
     }
 

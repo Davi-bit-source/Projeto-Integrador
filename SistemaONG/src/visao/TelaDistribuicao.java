@@ -4,6 +4,23 @@
  */
 package visao;
 
+import dao.DistribuicaoDao;
+import dao.LoteDao;
+import dao.ProdutoDao;
+import java.io.UncheckedIOException;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.table.DefaultTableModel;
+import models.Distribuicao;
+import models.ItemDistribuicao;
+import models.Lote;
+import models.Produto;
+
 /**
  *
  * @author davit
@@ -12,11 +29,305 @@ public class TelaDistribuicao extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaDistribuicao.class.getName());
 
+    // Acesso aos dados
+    private final DistribuicaoDao distribuicaoDao = new DistribuicaoDao();
+    private final LoteDao loteDao = new LoteDao();
+    private final ProdutoDao produtoDao = new ProdutoDao();
+
+    // Produtos da caixa de seleção, na mesma ordem
+    private List<Produto> produtos = new ArrayList<>();
+
+    // Itens da distribuição que está sendo montada, na mesma ordem da tabela de itens
+    private final List<ItemDistribuicao> itens = new ArrayList<>();
+
+    // Distribuições exibidas na tabela da aba Listar, na mesma ordem das linhas
+    private final List<Distribuicao> distribuicoesListadas = new ArrayList<>();
+
     /**
      * Creates new form telaDistribuicao
      */
     public TelaDistribuicao() {
         initComponents();
+        configurarEventos();
+        limparFormulario();
+        carregarHistorico();
+    }
+
+    // ---------- Eventos ----------
+
+    private void configurarEventos() {
+        // Aba Distribuição
+        comboProdutoDistribuicao.addActionListener(e -> sugerirLote());
+        botaoAdicionarItemDistribuicao.addActionListener(e -> adicionarItem());
+        botaoRemoverItemDistribuicao.addActionListener(e -> removerItem());
+        botaoSalvarDistribuicao.addActionListener(e -> salvar());
+        botaoLimparDistribuicao.addActionListener(e -> limparFormulario());
+        botaoVoltarCadastroDistribuicao.addActionListener(e -> dispose());
+
+        // Aba Listar
+        botaoDetalhesDistribuicao.addActionListener(e -> verDetalhes());
+        botaoVoltarListagemDistribuicao.addActionListener(e -> dispose());
+
+        // Filtra a tabela enquanto o usuário digita no campo Buscar
+        textoBuscarDistribuicao.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                carregarHistorico();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                carregarHistorico();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                carregarHistorico();
+            }
+        });
+    }
+
+    // ---------- Aba Distribuição ----------
+
+    private void carregarProdutos() {
+        comboProdutoDistribuicao.removeAllItems();
+        try {
+            produtos = produtoDao.listar();
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+        for (Produto produto : produtos) {
+            comboProdutoDistribuicao.addItem(Formatos.produto(produto));
+        }
+    }
+
+    // Mostra o lote que sai a seguir pela regra FEFO, descontando o que já está na tabela
+    private void sugerirLote() {
+        int posicao = comboProdutoDistribuicao.getSelectedIndex();
+        String sugestao = "";
+        BigDecimal sobra;
+
+        textoLoteSugerido.setToolTipText(null);
+        // Enquanto a caixa é recarregada, ainda não há produto para mostrar
+        if (posicao < 0 || posicao >= produtos.size()) {
+            textoLoteSugerido.setText("");
+            return;
+        }
+
+        try {
+            sugestao = "Sem saldo disponível";
+            for (Lote lote : loteDao.listarDisponiveisPorProduto(produtos.get(posicao).getId())) {
+                sobra = lote.getSaldoAtual().subtract(quantidadeDoLote(lote.getId()));
+                if (sobra.signum() > 0) {
+                    sugestao = "Lote " + lote.getId() + " - " + Formatos.data(lote.getDataValidade());
+                    textoLoteSugerido.setToolTipText(sugestao + " | saldo " + Formatos.quantidade(sobra));
+                    break;
+                }
+            }
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+        }
+        textoLoteSugerido.setText(sugestao);
+    }
+
+    private BigDecimal quantidadeDoLote(int idLote) {
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (ItemDistribuicao item : itens) {
+            if (item.getLote().getId() == idLote) {
+                total = total.add(item.getQuantidade());
+            }
+        }
+        return total;
+    }
+
+    private void adicionarItem() {
+        int posicao = comboProdutoDistribuicao.getSelectedIndex();
+        List<ItemDistribuicao> novos;
+        BigDecimal quantidade;
+        BigDecimal total;
+        int idProduto;
+
+        if (posicao < 0) {
+            avisar("Cadastre um produto antes de registrar a distribuição.");
+            return;
+        }
+        idProduto = produtos.get(posicao).getId();
+
+        try {
+            quantidade = Formatos.lerQuantidade(textoQuantidadeDistribuicao.getText());
+            if (quantidade.signum() == 0) {
+                throw new IllegalArgumentException("A quantidade deve ser maior que zero.");
+            }
+
+            // Se o produto já está na tabela, soma as quantidades e refaz a divisão entre os lotes
+            total = quantidade;
+            for (ItemDistribuicao item : itens) {
+                if (item.getLote().getProduto().getId() == idProduto) {
+                    total = total.add(item.getQuantidade());
+                }
+            }
+            novos = distribuicaoDao.montarItensFefo(idProduto, total);
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+
+        itens.removeIf(item -> item.getLote().getProduto().getId() == idProduto);
+        itens.addAll(novos);
+        mostrarItens();
+        sugerirLote();
+        textoQuantidadeDistribuicao.setText("");
+        textoQuantidadeDistribuicao.requestFocusInWindow();
+    }
+
+    // Remove o produto inteiro, para nunca sobrar um lote novo sem o mais antigo (FEFO)
+    private void removerItem() {
+        int linha = tabelaItensDistribuicao.getSelectedRow();
+        int idProduto;
+        int resposta;
+        long linhasDoProduto;
+
+        if (linha < 0) {
+            avisar("Selecione um item na tabela.");
+            return;
+        }
+        idProduto = itens.get(tabelaItensDistribuicao.convertRowIndexToModel(linha))
+                .getLote().getProduto().getId();
+        linhasDoProduto = itens.stream()
+                .filter(item -> item.getLote().getProduto().getId() == idProduto)
+                .count();
+
+        if (linhasDoProduto > 1) {
+            resposta = JOptionPane.showConfirmDialog(this,
+                    "Este produto foi dividido em " + linhasDoProduto + " lotes.\n"
+                    + "Todas as linhas dele serão removidas. Deseja continuar?",
+                    "Confirmar", JOptionPane.YES_NO_OPTION);
+            if (resposta != JOptionPane.YES_OPTION) {
+                return;
+            }
+        }
+
+        itens.removeIf(item -> item.getLote().getProduto().getId() == idProduto);
+        mostrarItens();
+        sugerirLote();
+    }
+
+    private void mostrarItens() {
+        DefaultTableModel modelo = (DefaultTableModel) tabelaItensDistribuicao.getModel();
+
+        modelo.setRowCount(0);
+        for (ItemDistribuicao item : itens) {
+            modelo.addRow(new Object[] {
+                item.getLote().getId(),
+                item.getLote().getProduto().getNome(),
+                Formatos.quantidade(item.getQuantidade()),
+                Formatos.data(item.getLote().getDataValidade())
+            });
+        }
+    }
+
+    private void salvar() {
+        Distribuicao distribuicao;
+
+        try {
+            distribuicao = new Distribuicao(0,
+                    Formatos.lerData(textoDataDistribuicao.getText(), "data da distribuição"));
+            for (ItemDistribuicao item : itens) {
+                distribuicao.adicionarItem(item);
+            }
+            distribuicaoDao.registrar(distribuicao);
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+
+        JOptionPane.showMessageDialog(this,
+                "Distribuição " + distribuicao.getId() + " registrada com sucesso!");
+        limparFormulario();
+        carregarHistorico();
+    }
+
+    // Esvazia o formulário e sugere a data de hoje
+    private void limparFormulario() {
+        textoDataDistribuicao.setText(Formatos.data(LocalDate.now()));
+        textoQuantidadeDistribuicao.setText("");
+        itens.clear();
+        mostrarItens();
+        carregarProdutos();
+        sugerirLote();
+    }
+
+    // ---------- Aba Listar ----------
+
+    private void carregarHistorico() {
+        DefaultTableModel modelo = (DefaultTableModel) tabelaDistribuicoes.getModel();
+        String procurado = textoBuscarDistribuicao.getText().trim().toLowerCase();
+        List<Distribuicao> distribuicoes;
+        String texto;
+
+        modelo.setRowCount(0);
+        distribuicoesListadas.clear();
+        try {
+            distribuicoes = distribuicaoDao.listar();
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+
+        for (Distribuicao distribuicao : distribuicoes) {
+            // A busca olha o código, a data e o nome dos produtos
+            texto = distribuicao.getId() + " " + Formatos.data(distribuicao.getDataDistribuicao());
+            for (ItemDistribuicao item : distribuicao.getItens()) {
+                texto += " " + item.getLote().getProduto().getNome();
+            }
+            if (texto.toLowerCase().contains(procurado)) {
+                distribuicoesListadas.add(distribuicao);
+                modelo.addRow(new Object[] {
+                    distribuicao.getId(),
+                    Formatos.data(distribuicao.getDataDistribuicao()),
+                    distribuicao.getItens().size()
+                });
+            }
+        }
+    }
+
+    private void verDetalhes() {
+        int linha = tabelaDistribuicoes.getSelectedRow();
+        Distribuicao distribuicao;
+        String texto;
+
+        if (linha < 0) {
+            avisar("Selecione uma distribuição na tabela.");
+            return;
+        }
+
+        distribuicao = distribuicoesListadas.get(tabelaDistribuicoes.convertRowIndexToModel(linha));
+        texto = "Distribuição " + distribuicao.getId() + " - "
+                + Formatos.data(distribuicao.getDataDistribuicao()) + "\n";
+        for (ItemDistribuicao item : distribuicao.getItens()) {
+            texto += "\nLote " + item.getLote().getId() + ": " + item.getLote().getProduto().getNome()
+                    + " | quantidade " + Formatos.quantidade(item.getQuantidade())
+                    + " | validade " + Formatos.data(item.getLote().getDataValidade());
+        }
+        JOptionPane.showMessageDialog(this, texto, "Detalhes", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    // ---------- Mensagens ----------
+
+    private void avisar(String mensagem) {
+        JOptionPane.showMessageDialog(this, mensagem, "Atenção", JOptionPane.WARNING_MESSAGE);
+    }
+
+    private void tratarErro(RuntimeException e) {
+        if (e instanceof UncheckedIOException) {
+            JOptionPane.showMessageDialog(this,
+                    "Não foi possível acessar os arquivos de dados.\n" + e.getMessage(),
+                    "Erro", JOptionPane.ERROR_MESSAGE);
+        } else {
+            avisar(e.getMessage());
+        }
     }
 
     /**
@@ -30,8 +341,6 @@ public class TelaDistribuicao extends javax.swing.JFrame {
 
         abasDistribuicao = new javax.swing.JTabbedPane();
         jPanel1 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
-        textoBeneficiario = new javax.swing.JTextField();
         jLabel2 = new javax.swing.JLabel();
         textoDataDistribuicao = new javax.swing.JFormattedTextField();
         jLabel3 = new javax.swing.JLabel();
@@ -56,10 +365,6 @@ public class TelaDistribuicao extends javax.swing.JFrame {
         botaoVoltarListagemDistribuicao = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-
-        jLabel1.setText("Beneficiário:");
-
-        textoBeneficiario.setBackground(new java.awt.Color(204, 204, 204));
 
         jLabel2.setText("Data:");
 
@@ -126,16 +431,14 @@ public class TelaDistribuicao extends javax.swing.JFrame {
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(jPanel1Layout.createSequentialGroup()
                                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jLabel1)
                                     .addComponent(jLabel2)
                                     .addComponent(jLabel3)
                                     .addComponent(jLabel4)
                                     .addComponent(jLabel5))
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(textoBeneficiario, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(textoDataDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(comboProdutoDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(comboProdutoDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, 285, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(textoQuantidadeDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(textoLoteSugerido, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)))
                             .addComponent(botaoAdicionarItemDistribuicao)))
@@ -155,10 +458,6 @@ public class TelaDistribuicao extends javax.swing.JFrame {
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(24, 24, 24)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel1)
-                    .addComponent(textoBeneficiario, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel2)
                     .addComponent(textoDataDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -196,17 +495,17 @@ public class TelaDistribuicao extends javax.swing.JFrame {
 
         tabelaDistribuicoes.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null}
             },
             new String [] {
-                "Código", "Beneficiário", "Data", "Total de Itens"
+                "Código", "Data", "Total de Itens"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false
+                false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -305,7 +604,6 @@ public class TelaDistribuicao extends javax.swing.JFrame {
     private javax.swing.JButton botaoVoltarCadastroDistribuicao;
     private javax.swing.JButton botaoVoltarListagemDistribuicao;
     private javax.swing.JComboBox<String> comboProdutoDistribuicao;
-    private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
@@ -317,7 +615,6 @@ public class TelaDistribuicao extends javax.swing.JFrame {
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JTable tabelaDistribuicoes;
     private javax.swing.JTable tabelaItensDistribuicao;
-    private javax.swing.JTextField textoBeneficiario;
     private javax.swing.JTextField textoBuscarDistribuicao;
     private javax.swing.JFormattedTextField textoDataDistribuicao;
     private javax.swing.JTextField textoLoteSugerido;

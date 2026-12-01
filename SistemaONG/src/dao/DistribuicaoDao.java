@@ -8,6 +8,7 @@ import java.util.Map;
 import models.Distribuicao;
 import models.ItemDistribuicao;
 import models.Lote;
+import models.Produto;
 
 
 public class DistribuicaoDao {
@@ -59,6 +60,45 @@ public class DistribuicaoDao {
             }
         }
         return null;
+    }
+
+    // ---------- FEFO ----------
+
+    /**
+     * Monta os itens de saída de um produto pela regra FEFO (RN01): tira primeiro
+     * do lote que vence antes e só passa para o seguinte quando ele não é
+     * suficiente. Lotes vencidos não entram (RN08). Nada é gravado aqui.
+     */
+    public List<ItemDistribuicao> montarItensFefo(int idProduto, BigDecimal quantidade) {
+        List<ItemDistribuicao> itens = new ArrayList<>();
+        Produto produto = new ProdutoDao().buscarPorId(idProduto);
+        BigDecimal disponivel;
+        BigDecimal restante;
+        BigDecimal retirada;
+
+        if (produto == null) {
+            throw new IllegalArgumentException("Produto não cadastrado.");
+        }
+        LoteDao.validarQuantidade(quantidade, produto);
+
+        disponivel = loteDao.calcularSaldoDisponivel(idProduto);
+        if (quantidade.compareTo(disponivel) > 0) {
+            throw new IllegalStateException("Saldo insuficiente de " + produto.getNome()
+                    + ". Disponível: " + disponivel.toPlainString().replace('.', ',')
+                    + " " + produto.getUnidadeMedida() + ".");
+        }
+
+        restante = quantidade;
+        for (Lote lote : loteDao.listarDisponiveisPorProduto(idProduto)) {
+            if (restante.signum() == 0) {
+                break;
+            }
+            // A menor quantidade entre o que falta e o que o lote tem
+            retirada = restante.min(lote.getSaldoAtual());
+            itens.add(new ItemDistribuicao(0, retirada, lote));
+            restante = restante.subtract(retirada);
+        }
+        return itens;
     }
 
     // ---------- Alterações ----------
