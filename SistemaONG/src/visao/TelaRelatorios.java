@@ -4,6 +4,16 @@
  */
 package visao;
 
+
+import dao.DistribuicaoDao;
+import java.io.UncheckedIOException;
+import java.time.LocalDate;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import models.Produto;
+import models.RelatorioPeriodo;
+import models.ResumoProduto;
+
 /**
  *
  * @author davit
@@ -15,10 +25,15 @@ public class TelaRelatorios extends javax.swing.JFrame {
     /**
      * Creates new form TelaRelatorios
      */
+    
+        // Acesso aos dados das distribuições
+    private final DistribuicaoDao distribuicaoDao = new DistribuicaoDao();
+
     public TelaRelatorios() {
         initComponents();
+        configurarEventos();
     }
-
+   
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -93,17 +108,17 @@ public class TelaRelatorios extends javax.swing.JFrame {
 
         tabelaRelatorioDistribuicao.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null}
             },
             new String [] {
-                "Produto", "Unidade", "Quantidade", "Distribuida"
+                "Produto", "Unidade", "Quantidade Dsitribuida"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false
+                false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -113,9 +128,6 @@ public class TelaRelatorios extends javax.swing.JFrame {
         tabelaRelatorioDistribuicao.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         tabelaRelatorioDistribuicao.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         jScrollPane1.setViewportView(tabelaRelatorioDistribuicao);
-        if (tabelaRelatorioDistribuicao.getColumnModel().getColumnCount() > 0) {
-            tabelaRelatorioDistribuicao.getColumnModel().getColumn(3).setHeaderValue("Distribuida");
-        }
 
         jLabel3.setText("Distribuições no período:");
 
@@ -455,6 +467,80 @@ public class TelaRelatorios extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    
+        // ---------- Eventos ----------
+
+    private void configurarEventos() {
+        botaoGerarDistribuicao.addActionListener(e -> gerarRelatorioDistribuicao());
+        botaoVoltarDistribuicao.addActionListener(e -> dispose());
+    }
+
+    // ---------- Relatório de distribuição (RF14) ----------
+
+    private void gerarRelatorioDistribuicao() {
+        LocalDate dataInicio;
+        LocalDate dataFim;
+        RelatorioPeriodo relatorio;
+
+        try {
+            dataInicio = Formatos.lerData(textoDataInicioDistribuicao.getText(), "data inicial");
+            dataFim = Formatos.lerData(textoDataFimDistribuicao.getText(), "data final");
+            relatorio = distribuicaoDao.gerarRelatorio(dataInicio, dataFim);
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+
+        DefaultTableModel modelo = (DefaultTableModel) tabelaRelatorioDistribuicao.getModel();
+        modelo.setRowCount(0);
+        for (ResumoProduto linha : relatorio.getLinhas()) {
+            modelo.addRow(new Object[] {
+                descricao(linha.getProduto()),
+                linha.getProduto().getUnidadeMedida(),
+                Formatos.quantidade(linha.getQuantidadeTotal())
+            });
+        }
+
+        rotuloTotalDistribuicoes.setText(String.valueOf(relatorio.getTotalRegistros()));
+        rotuloProdutosDistintos.setText(String.valueOf(relatorio.getTotalProdutos()));
+
+        if (relatorio.getTotalRegistros() == 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Nenhuma distribuição entre " + Formatos.data(dataInicio)
+                    + " e " + Formatos.data(dataFim) + ".",
+                    "Relatório de distribuição", JOptionPane.INFORMATION_MESSAGE);
+        }
+    }
+    
+    
+        // ---------- Apoio ----------
+
+    // Nome, conteúdo e marca, para distinguir produtos parecidos (a unidade já tem coluna própria)
+    private String descricao(Produto produto) {
+        String texto = produto.getNome();
+
+        if (!produto.getConteudo().isEmpty()) {
+            texto += " - " + produto.getConteudo();
+        }
+        if (!produto.getMarca().isEmpty()) {
+            texto += " - " + produto.getMarca();
+        }
+        return texto;
+    }
+
+    private void tratarErro(RuntimeException e) {
+        if (e instanceof UncheckedIOException) {
+            JOptionPane.showMessageDialog(this,
+                    "Não foi possível acessar os arquivos de dados.\n" + e.getMessage(),
+                    "Erro", JOptionPane.ERROR_MESSAGE);
+        } else {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Atenção", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+    
+    
+    
+    
     /**
      * @param args the command line arguments
      */

@@ -1,11 +1,16 @@
 package dao;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import models.Doacao;
 import models.Lote;
 import models.Produto;
+import models.RelatorioPeriodo;
+import models.ResumoProduto;
 
 
 public class DoacaoDao {
@@ -29,7 +34,73 @@ public class DoacaoDao {
         }
         return null;
     }
+    
+    
+    // ---------- Relatórios ----------
+    
+    
+    /**
+     * Relatório de arrecadação (RF15): as doações recebidas entre as duas datas,
+     * inclusive (RN12), com a quantidade total arrecadada de cada produto. Conta
+     * a quantidade que entrou, e não o saldo que ainda resta nos lotes.
+     */
+    
+    
+    public RelatorioPeriodo gerarRelatorio(LocalDate dataInicio, LocalDate dataFim) {
+        RelatorioPeriodo relatorio = new RelatorioPeriodo(dataInicio, dataFim);
+        Map<Integer, ResumoProduto> resumos = new LinkedHashMap<>();
+        int idProduto;
 
+        for (Doacao doacao : listar()) {
+            if (!relatorio.contem(doacao.getDataRecebimento())) {
+                continue;
+            }
+            relatorio.contarRegistro();
+
+            for (Lote lote : doacao.getLotes()) {
+                idProduto = lote.getProduto().getId();
+                resumos.computeIfAbsent(idProduto, id -> new ResumoProduto(lote.getProduto()))
+                        .somar(lote.getQuantidadeInicial());
+            }
+        }
+
+        relatorio.definirLinhas(resumos.values());
+        return relatorio;
+    }
+    
+    /**
+     * Quantidades de um produto em cada doação do período, uma por doação (RF16).
+     * Se a mesma doação trouxe vários lotes do produto, eles são somados.
+     */
+    
+    
+    public List<BigDecimal> listarQuantidadesPorDoacao(int idProduto,
+            LocalDate dataInicio, LocalDate dataFim) {
+        RelatorioPeriodo periodo = new RelatorioPeriodo(dataInicio, dataFim);
+        List<BigDecimal> quantidades = new ArrayList<>();
+        BigDecimal total;
+        boolean achou;
+
+        for (Doacao doacao : listar()) {
+            if (!periodo.contem(doacao.getDataRecebimento())) {
+                continue;
+            }
+            total = BigDecimal.ZERO;
+            achou = false;
+
+            for (Lote lote : doacao.getLotes()) {
+                if (lote.getProduto().getId() == idProduto) {
+                    total = total.add(lote.getQuantidadeInicial());
+                    achou = true;
+                }
+            }
+            if (achou) {
+                quantidades.add(total);
+            }
+        }
+        return quantidades;
+    }
+    
     // ---------- Alterações ----------
 
     /**

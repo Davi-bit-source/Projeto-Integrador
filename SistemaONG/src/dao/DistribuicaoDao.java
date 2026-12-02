@@ -1,6 +1,7 @@
 package dao;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -9,6 +10,8 @@ import models.Distribuicao;
 import models.ItemDistribuicao;
 import models.Lote;
 import models.Produto;
+import models.RelatorioPeriodo;
+import models.ResumoProduto;
 
 
 public class DistribuicaoDao {
@@ -99,6 +102,72 @@ public class DistribuicaoDao {
             restante = restante.subtract(retirada);
         }
         return itens;
+    }
+    
+    
+    // ---------- Relatórios ----------
+    
+    
+    /**
+     * Relatório de distribuição (RF14): as distribuições feitas entre as duas
+     * datas, inclusive (RN12), com a quantidade total distribuída de cada produto.
+     */
+    
+    
+    public RelatorioPeriodo gerarRelatorio(LocalDate dataInicio, LocalDate dataFim) {
+        RelatorioPeriodo relatorio = new RelatorioPeriodo(dataInicio, dataFim);
+        Map<Integer, ResumoProduto> resumos = new LinkedHashMap<>();
+        int idProduto;
+
+        for (Distribuicao distribuicao : listar()) {
+            if (!relatorio.contem(distribuicao.getDataDistribuicao())) {
+                continue;
+            }
+            relatorio.contarRegistro();
+
+            for (ItemDistribuicao item : distribuicao.getItens()) {
+                idProduto = item.getLote().getProduto().getId();
+                resumos.computeIfAbsent(idProduto, id -> new ResumoProduto(item.getLote().getProduto()))
+                        .somar(item.getQuantidade());
+            }
+        }
+
+        relatorio.definirLinhas(resumos.values());
+        return relatorio;
+    }
+    
+    
+    /**
+     * Quantidades de um produto em cada distribuição do período, uma por
+     * distribuição (RF16). Os itens do mesmo produto na mesma distribuição, que
+     * podem vir de lotes diferentes pelo FEFO, são somados.
+     */
+    
+    public List<BigDecimal> listarQuantidadesPorDistribuicao(int idProduto,
+            LocalDate dataInicio, LocalDate dataFim) {
+        RelatorioPeriodo periodo = new RelatorioPeriodo(dataInicio, dataFim);
+        List<BigDecimal> quantidades = new ArrayList<>();
+        BigDecimal total;
+        boolean achou;
+
+        for (Distribuicao distribuicao : listar()) {
+            if (!periodo.contem(distribuicao.getDataDistribuicao())) {
+                continue;
+            }
+            total = BigDecimal.ZERO;
+            achou = false;
+
+            for (ItemDistribuicao item : distribuicao.getItens()) {
+                if (item.getLote().getProduto().getId() == idProduto) {
+                    total = total.add(item.getQuantidade());
+                    achou = true;
+                }
+            }
+            if (achou) {
+                quantidades.add(total);
+            }
+        }
+        return quantidades;
     }
 
     // ---------- Alterações ----------
