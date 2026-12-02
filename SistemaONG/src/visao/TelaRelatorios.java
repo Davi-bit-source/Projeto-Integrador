@@ -13,6 +13,7 @@ import javax.swing.table.DefaultTableModel;
 import models.Produto;
 import models.RelatorioPeriodo;
 import models.ResumoProduto;
+import dao.DoacaoDao;
 
 /**
  *
@@ -28,6 +29,8 @@ public class TelaRelatorios extends javax.swing.JFrame {
     
         // Acesso aos dados das distribuições
     private final DistribuicaoDao distribuicaoDao = new DistribuicaoDao();
+        // Acesso aos dados das doações
+    private final DoacaoDao doacaoDao = new DoacaoDao();
 
     public TelaRelatorios() {
         initComponents();
@@ -473,6 +476,8 @@ public class TelaRelatorios extends javax.swing.JFrame {
     private void configurarEventos() {
         botaoGerarDistribuicao.addActionListener(e -> gerarRelatorioDistribuicao());
         botaoVoltarDistribuicao.addActionListener(e -> dispose());
+        botaoGerarArrecadacao.addActionListener(e -> gerarRelatorioArrecadacao());
+        botaoVoltarArrecadacao.addActionListener(e -> dispose());
     }
 
     // ---------- Relatório de distribuição (RF14) ----------
@@ -509,6 +514,44 @@ public class TelaRelatorios extends javax.swing.JFrame {
                     "Nenhuma distribuição entre " + Formatos.data(dataInicio)
                     + " e " + Formatos.data(dataFim) + ".",
                     "Relatório de distribuição", JOptionPane.INFORMATION_MESSAGE);
+        }
+    }
+    
+    
+        // ---------- Relatório de arrecadação (RF15) ----------
+
+    private void gerarRelatorioArrecadacao() {
+        LocalDate dataInicio;
+        LocalDate dataFim;
+        RelatorioPeriodo relatorio;
+
+        try {
+            dataInicio = Formatos.lerData(textoDataInicioArrecadacao.getText(), "data inicial");
+            dataFim = Formatos.lerData(textoDataFimArrecadacao.getText(), "data final");
+            relatorio = doacaoDao.gerarRelatorio(dataInicio, dataFim);
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+
+        DefaultTableModel modelo = (DefaultTableModel) tabelaRelatorioArrecadacao.getModel();
+        modelo.setRowCount(0);
+        for (ResumoProduto linha : relatorio.getLinhas()) {
+            modelo.addRow(new Object[] {
+                descricao(linha.getProduto()),
+                linha.getProduto().getUnidadeMedida(),
+                Formatos.quantidade(linha.getQuantidadeTotal())
+            });
+        }
+
+        rotuloTotalDoacoes.setText(String.valueOf(relatorio.getTotalRegistros()));
+        rotuloProdutosArrecadacao.setText(String.valueOf(relatorio.getTotalProdutos()));
+
+        if (relatorio.getTotalRegistros() == 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Nenhuma doação entre " + Formatos.data(dataInicio)
+                    + " e " + Formatos.data(dataFim) + ".",
+                    "Relatório de arrecadação", JOptionPane.INFORMATION_MESSAGE);
         }
     }
     
