@@ -33,6 +33,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
         botaoDistribuicao.addActionListener(e -> abrirTela(new TelaDistribuicao()));
         botaoDescarte.addActionListener(e -> abrirTela(new TelaDescarte()));
         botaoEstoque.addActionListener(e -> abrirTela(new TelaEstoque()));
+        botaoRelatorios.addActionListener(e -> abrirTela(new TelaRelatorios()));
     }
 
     // Esconde o menu e abre a tela; quando a tela fecha (Voltar ou X), o menu reaparece
@@ -65,6 +66,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
         botaoDistribuicao = new javax.swing.JButton();
         botaoDescarte = new javax.swing.JButton();
         botaoEstoque = new javax.swing.JButton();
+        botaoRelatorios = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -80,6 +82,8 @@ public class TelaPrincipal extends javax.swing.JFrame {
         botaoDescarte.setText("Tela de Descarte");
 
         botaoEstoque.setText("Tela Estoque");
+
+        botaoRelatorios.setText("Tela Relatórios");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -97,7 +101,8 @@ public class TelaPrincipal extends javax.swing.JFrame {
                             .addComponent(botaoProduto, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(botaoDoacao, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(botaoDescarte, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(botaoEstoque, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                            .addComponent(botaoEstoque, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(botaoRelatorios, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
                 .addContainerGap(117, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
@@ -105,7 +110,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(jLabel1)
-                .addGap(31, 31, 31)
+                .addGap(18, 18, 18)
                 .addComponent(botaoProduto)
                 .addGap(18, 18, 18)
                 .addComponent(botaoDoacao)
@@ -115,7 +120,9 @@ public class TelaPrincipal extends javax.swing.JFrame {
                 .addComponent(botaoDescarte)
                 .addGap(18, 18, 18)
                 .addComponent(botaoEstoque)
-                .addContainerGap(31, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 15, Short.MAX_VALUE)
+                .addComponent(botaoRelatorios)
+                .addContainerGap())
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -169,6 +176,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
     private javax.swing.JButton botaoDoacao;
     private javax.swing.JButton botaoEstoque;
     private javax.swing.JButton botaoProduto;
+    private javax.swing.JButton botaoRelatorios;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;
     // End of variables declaration//GEN-END:variables

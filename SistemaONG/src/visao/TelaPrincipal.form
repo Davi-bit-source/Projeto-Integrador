@@ -60,6 +60,7 @@
                               <Component id="botaoDoacao" alignment="0" max="32767" attributes="0"/>
                               <Component id="botaoDescarte" alignment="0" max="32767" attributes="0"/>
                               <Component id="botaoEstoque" max="32767" attributes="0"/>
+                              <Component id="botaoRelatorios" max="32767" attributes="0"/>
                           </Group>
                       </Group>
                   </Group>
@@ -72,7 +73,7 @@
               <Group type="102" alignment="0" attributes="0">
                   <EmptySpace max="-2" attributes="0"/>
                   <Component id="jLabel1" min="-2" max="-2" attributes="0"/>
-                  <EmptySpace min="-2" pref="31" max="-2" attributes="0"/>
+                  <EmptySpace type="separate" max="-2" attributes="0"/>
                   <Component id="botaoProduto" min="-2" max="-2" attributes="0"/>
                   <EmptySpace type="separate" max="-2" attributes="0"/>
                   <Component id="botaoDoacao" min="-2" max="-2" attributes="0"/>
@@ -82,7 +83,9 @@
                   <Component id="botaoDescarte" min="-2" max="-2" attributes="0"/>
                   <EmptySpace type="separate" max="-2" attributes="0"/>
                   <Component id="botaoEstoque" min="-2" max="-2" attributes="0"/>
-                  <EmptySpace pref="31" max="32767" attributes="0"/>
+                  <EmptySpace pref="15" max="32767" attributes="0"/>
+                  <Component id="botaoRelatorios" min="-2" max="-2" attributes="0"/>
+                  <EmptySpace max="-2" attributes="0"/>
               </Group>
           </Group>
         </DimensionLayout>
@@ -119,6 +122,11 @@
         <Component class="javax.swing.JButton" name="botaoEstoque">
           <Properties>
             <Property name="text" type="java.lang.String" value="Tela Estoque"/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JButton" name="botaoRelatorios">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Tela Relat&#xf3;rios"/>
           </Properties>
         </Component>
       </SubComponents>
