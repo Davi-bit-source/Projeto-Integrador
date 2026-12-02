@@ -4,6 +4,11 @@
  */
 package visao;
 
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import javax.swing.JFrame;
+import javax.swing.WindowConstants;
+
 /**
  *
  * @author davit
@@ -17,6 +22,31 @@ public class TelaPrincipal extends javax.swing.JFrame {
      */
     public TelaPrincipal() {
         initComponents();
+        configurarEventos();
+    }
+
+    // ---------- Eventos ----------
+
+    private void configurarEventos() {
+        botaoProduto.addActionListener(e -> abrirTela(new TelaProduto()));
+        botaoDoacao.addActionListener(e -> abrirTela(new TelaDoacao()));
+        botaoDistribuicao.addActionListener(e -> abrirTela(new TelaDistribuicao()));
+        botaoDescarte.addActionListener(e -> abrirTela(new TelaDescarte()));
+        botaoEstoque.addActionListener(e -> abrirTela(new TelaEstoque()));
+    }
+
+    // Esconde o menu e abre a tela; quando a tela fecha (Voltar ou X), o menu reaparece
+    private void abrirTela(JFrame tela) {
+        tela.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        tela.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosed(WindowEvent e) {
+                setVisible(true);
+            }
+        });
+        tela.setLocationRelativeTo(this);
+        setVisible(false);
+        tela.setVisible(true);
     }
 
     /**
@@ -30,26 +60,26 @@ public class TelaPrincipal extends javax.swing.JFrame {
 
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        jButton1 = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
-        jButton3 = new javax.swing.JButton();
-        jButton4 = new javax.swing.JButton();
-        jButton5 = new javax.swing.JButton();
+        botaoProduto = new javax.swing.JButton();
+        botaoDoacao = new javax.swing.JButton();
+        botaoDistribuicao = new javax.swing.JButton();
+        botaoDescarte = new javax.swing.JButton();
+        botaoEstoque = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
         jLabel1.setText("Menu");
 
-        jButton1.setText("Tela Produto");
+        botaoProduto.setText("Tela Produto");
 
-        jButton2.setText("Tela de Doação");
+        botaoDoacao.setText("Tela de Doação");
 
-        jButton3.setText("Tela de Distribuição");
+        botaoDistribuicao.setText("Tela de Distribuição");
 
-        jButton4.setText("Tela de Descarte");
+        botaoDescarte.setText("Tela de Descarte");
 
-        jButton5.setText("Tela Estoque");
+        botaoEstoque.setText("Tela Estoque");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -63,11 +93,11 @@ public class TelaPrincipal extends javax.swing.JFrame {
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGap(135, 135, 135)
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(jButton3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jButton1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jButton2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jButton4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jButton5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                            .addComponent(botaoDistribuicao, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(botaoProduto, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(botaoDoacao, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(botaoDescarte, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(botaoEstoque, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
                 .addContainerGap(117, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
@@ -76,15 +106,15 @@ public class TelaPrincipal extends javax.swing.JFrame {
                 .addContainerGap()
                 .addComponent(jLabel1)
                 .addGap(31, 31, 31)
-                .addComponent(jButton1)
+                .addComponent(botaoProduto)
                 .addGap(18, 18, 18)
-                .addComponent(jButton2)
+                .addComponent(botaoDoacao)
                 .addGap(18, 18, 18)
-                .addComponent(jButton3)
+                .addComponent(botaoDistribuicao)
                 .addGap(18, 18, 18)
-                .addComponent(jButton4)
+                .addComponent(botaoDescarte)
                 .addGap(18, 18, 18)
-                .addComponent(jButton5)
+                .addComponent(botaoEstoque)
                 .addContainerGap(31, Short.MAX_VALUE))
         );
 
@@ -134,11 +164,11 @@ public class TelaPrincipal extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JButton jButton3;
-    private javax.swing.JButton jButton4;
-    private javax.swing.JButton jButton5;
+    private javax.swing.JButton botaoDescarte;
+    private javax.swing.JButton botaoDistribuicao;
+    private javax.swing.JButton botaoDoacao;
+    private javax.swing.JButton botaoEstoque;
+    private javax.swing.JButton botaoProduto;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;
     // End of variables declaration//GEN-END:variables
