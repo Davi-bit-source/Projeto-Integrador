@@ -166,7 +166,7 @@
                       <Table columnCount="3" rowCount="4">
                         <Column editable="false" title="Produto" type="java.lang.Object"/>
                         <Column editable="false" title="Unidade" type="java.lang.Object"/>
-                        <Column editable="false" title="Quantidade Dsitribuida" type="java.lang.Object"/>
+                        <Column editable="false" title="Quantidade Distribuida" type="java.lang.Object"/>
                       </Table>
                     </Property>
                     <Property name="columnModel" type="javax.swing.table.TableColumnModel" editor="org.netbeans.modules.form.editors2.TableColumnModelEditor">

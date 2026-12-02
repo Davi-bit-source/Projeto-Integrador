@@ -14,6 +14,13 @@ import models.Produto;
 import models.RelatorioPeriodo;
 import models.ResumoProduto;
 import dao.DoacaoDao;
+import dao.ProdutoDao;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import models.EstatisticasDescritivas;
 
 /**
  *
@@ -31,10 +38,17 @@ public class TelaRelatorios extends javax.swing.JFrame {
     private final DistribuicaoDao distribuicaoDao = new DistribuicaoDao();
         // Acesso aos dados das doações
     private final DoacaoDao doacaoDao = new DoacaoDao();
+    
+    // Acesso aos produtos (combo da aba Estatísticas)
+    private final ProdutoDao produtoDao = new ProdutoDao();
+
+    // Produtos do combo da aba Estatísticas, na mesma ordem dos itens
+    private List<Produto> produtosEstatistica = new ArrayList<>();
 
     public TelaRelatorios() {
         initComponents();
         configurarEventos();
+        carregarProdutosEstatistica();
     }
    
     /**
@@ -117,7 +131,7 @@ public class TelaRelatorios extends javax.swing.JFrame {
                 {null, null, null}
             },
             new String [] {
-                "Produto", "Unidade", "Quantidade Dsitribuida"
+                "Produto", "Unidade", "Quantidade Distribuida"
             }
         ) {
             boolean[] canEdit = new boolean [] {
@@ -478,6 +492,15 @@ public class TelaRelatorios extends javax.swing.JFrame {
         botaoVoltarDistribuicao.addActionListener(e -> dispose());
         botaoGerarArrecadacao.addActionListener(e -> gerarRelatorioArrecadacao());
         botaoVoltarArrecadacao.addActionListener(e -> dispose());
+                botaoCalcularEstatistica.addActionListener(e -> calcularEstatisticas());
+        botaoVoltarEstatistica.addActionListener(e -> dispose());
+
+        // Ao abrir a aba Estatísticas, a lista de produtos é recarregada (pode ter mudado em outra tela)
+        abasRelatorios.addChangeListener(e -> {
+            if (abasRelatorios.getSelectedIndex() == 2) {
+                carregarProdutosEstatistica();
+            }
+        });
     }
 
     // ---------- Relatório de distribuição (RF14) ----------
@@ -555,6 +578,104 @@ public class TelaRelatorios extends javax.swing.JFrame {
         }
     }
     
+    
+    
+        // ---------- Estatísticas descritivas (RF16) ----------
+
+    private void carregarProdutosEstatistica() {
+        Produto selecionado = produtoSelecionadoEstatistica();
+        List<Produto> produtos;
+        int posicao = -1;
+
+        try {
+            produtos = new ArrayList<>(produtoDao.listar());
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+
+        produtos.sort(Comparator.comparing(produto -> Formatos.semAcentos(produto.getNome())));
+        produtosEstatistica = produtos;
+
+        comboProdutoEstatistica.removeAllItems();
+        for (int i = 0; i < produtos.size(); i++) {
+            comboProdutoEstatistica.addItem(Formatos.produto(produtos.get(i)));
+            if (selecionado != null && produtos.get(i).getId() == selecionado.getId()) {
+                posicao = i;
+            }
+        }
+        // Mantém o produto que já estava escolhido, se ele ainda existe
+        if (posicao >= 0) {
+            comboProdutoEstatistica.setSelectedIndex(posicao);
+        }
+    }
+
+    private Produto produtoSelecionadoEstatistica() {
+        int posicao = comboProdutoEstatistica.getSelectedIndex();
+
+        if (posicao < 0 || posicao >= produtosEstatistica.size()) {
+            return null;
+        }
+        return produtosEstatistica.get(posicao);
+    }
+
+    private void calcularEstatisticas() {
+        boolean distribuicao = comboOrigemEstatistica.getSelectedIndex() == 0;
+        String registro = distribuicao ? "distribuições" : "doações";
+        Produto produto = produtoSelecionadoEstatistica();
+        LocalDate dataInicio;
+        LocalDate dataFim;
+        List<BigDecimal> quantidades;
+        EstatisticasDescritivas estatisticas;
+        String unidade;
+
+        DefaultTableModel modelo = (DefaultTableModel) tabelaEstatisticas.getModel();
+
+        try {
+            if (produto == null) {
+                throw new IllegalArgumentException("Selecione um produto.");
+            }
+            dataInicio = Formatos.lerData(textoDataInicioEstatistica.getText(), "data inicial");
+            dataFim = Formatos.lerData(textoDataFimEstatistica.getText(), "data final");
+
+            if (distribuicao) {
+                quantidades = distribuicaoDao.listarQuantidadesPorDistribuicao(
+                        produto.getId(), dataInicio, dataFim);
+            } else {
+                quantidades = doacaoDao.listarQuantidadesPorDoacao(
+                        produto.getId(), dataInicio, dataFim);
+            }
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+
+        modelo.setRowCount(0);
+        if (quantidades.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Nenhuma das " + registro + " entre " + Formatos.data(dataInicio)
+                    + " e " + Formatos.data(dataFim) + " tem o produto " + produto.getNome() + ".",
+                    "Estatísticas", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        estatisticas = new EstatisticasDescritivas(quantidades);
+        unidade = produto.getUnidadeMedida();
+
+        modelo.addRow(new Object[] {"Número de " + registro, estatisticas.getQuantidade()});
+        modelo.addRow(new Object[] {"Total", valorComUnidade(estatisticas.getTotal(), unidade)});
+        modelo.addRow(new Object[] {"Média", valorComUnidade(estatisticas.getMedia(), unidade)});
+        modelo.addRow(new Object[] {"Mediana", valorComUnidade(estatisticas.getMediana(), unidade)});
+        modelo.addRow(new Object[] {"Mínimo", valorComUnidade(estatisticas.getMinimo(), unidade)});
+        modelo.addRow(new Object[] {"Máximo", valorComUnidade(estatisticas.getMaximo(), unidade)});
+    }
+
+    // No máximo duas casas decimais, sem zeros sobrando (4,50 vira 4,5), seguido da unidade
+    private String valorComUnidade(BigDecimal valor, String unidade) {
+        BigDecimal arredondado = valor.setScale(2, RoundingMode.HALF_UP).stripTrailingZeros();
+
+        return Formatos.quantidade(arredondado) + " " + unidade;
+    }
     
         // ---------- Apoio ----------
 
