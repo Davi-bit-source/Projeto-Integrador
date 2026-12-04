@@ -242,6 +242,45 @@ public class DistribuicaoDao {
         }
     }
 
+    /**
+     * Exclui uma distribuição registrada por engano: devolve as quantidades aos
+     * lotes e apaga a distribuição e os itens dela.
+     */
+    public void excluir(int id) {
+        Distribuicao distribuicao = buscarPorId(id);
+        ProdutoDao produtoDao = new ProdutoDao();
+        List<Lote> todosLotes;
+        Map<Integer, Lote> lotes;
+        List<String[]> distribuicoes;
+        List<String[]> itens;
+        Lote lote;
+
+        if (distribuicao == null) {
+            throw new IllegalArgumentException("Distribuição não encontrada.");
+        }
+
+        todosLotes = loteDao.listar();
+        lotes = lotesPorId(todosLotes);
+        for (ItemDistribuicao item : distribuicao.getItens()) {
+            lote = lotes.get(item.getLote().getId());
+            // Um produto que já foi excluído não pode voltar a ter saldo
+            if (produtoDao.buscarPorId(lote.getProduto().getId()) == null) {
+                throw new IllegalStateException(
+                        "Um produto desta distribuição já foi excluído, por isso ela não pode ser excluída.");
+            }
+            lote.setSaldoAtual(lote.getSaldoAtual().add(item.getQuantidade()));
+        }
+
+        distribuicoes = ArquivoCsv.ler(ArquivoCsv.DISTRIBUICOES);
+        itens = ArquivoCsv.ler(ArquivoCsv.ITENS_DISTRIBUICAO);
+        distribuicoes.removeIf(campos -> Integer.parseInt(campos[0]) == id);
+        itens.removeIf(campos -> Integer.parseInt(campos[1]) == id);
+
+        ArquivoCsv.gravar(ArquivoCsv.DISTRIBUICOES, distribuicoes);
+        ArquivoCsv.gravar(ArquivoCsv.ITENS_DISTRIBUICAO, itens);
+        loteDao.gravar(todosLotes);
+    }
+
     // ---------- Apoio ----------
 
     private void validar(Distribuicao distribuicao) {

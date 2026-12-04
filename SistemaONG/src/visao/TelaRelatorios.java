@@ -49,6 +49,20 @@ public class TelaRelatorios extends javax.swing.JFrame {
         initComponents();
         configurarEventos();
         carregarProdutosEstatistica();
+        preencherPeriodo();
+    }
+
+    // Sugere o último mês nas três abas: de um mês atrás até hoje
+    private void preencherPeriodo() {
+        String inicio = Formatos.data(LocalDate.now().minusMonths(1));
+        String fim = Formatos.data(LocalDate.now());
+
+        textoDataInicioDistribuicao.setText(inicio);
+        textoDataFimDistribuicao.setText(fim);
+        textoDataInicioArrecadacao.setText(inicio);
+        textoDataFimArrecadacao.setText(fim);
+        textoDataInicioEstatistica.setText(inicio);
+        textoDataFimEstatistica.setText(fim);
     }
    
     /**
@@ -417,7 +431,7 @@ public class TelaRelatorios extends javax.swing.JFrame {
                         .addGap(28, 28, 28)
                         .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addGroup(jPanel3Layout.createSequentialGroup()
-                                .addComponent(jLabel13, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(jLabel13, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(18, 18, 18)
                                 .addComponent(comboOrigemEstatistica, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addGroup(jPanel3Layout.createSequentialGroup()
@@ -428,13 +442,13 @@ public class TelaRelatorios extends javax.swing.JFrame {
                                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addGroup(jPanel3Layout.createSequentialGroup()
                                         .addGap(18, 18, 18)
-                                        .addComponent(comboProdutoEstatistica, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                        .addComponent(comboProdutoEstatistica, javax.swing.GroupLayout.PREFERRED_SIZE, 340, javax.swing.GroupLayout.PREFERRED_SIZE))
                                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
                                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                         .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                             .addComponent(textoDataFimEstatistica, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)
                                             .addComponent(textoDataInicioEstatistica, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE))))))
-                        .addGap(62, 62, 62)
+                        .addGap(18, 18, 18)
                         .addComponent(botaoCalcularEstatistica))
                     .addGroup(jPanel3Layout.createSequentialGroup()
                         .addGap(166, 166, 166)

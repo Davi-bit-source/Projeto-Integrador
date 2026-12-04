@@ -58,6 +58,7 @@
                                   <Group type="102" attributes="0">
                                       <Group type="103" groupAlignment="0" attributes="0">
                                           <Component id="jLabel2" alignment="0" min="-2" max="-2" attributes="0"/>
+                                          <Component id="jLabel7" alignment="0" min="-2" max="-2" attributes="0"/>
                                           <Component id="jLabel3" alignment="0" min="-2" max="-2" attributes="0"/>
                                           <Component id="jLabel4" alignment="0" min="-2" max="-2" attributes="0"/>
                                           <Component id="jLabel5" alignment="0" min="-2" max="-2" attributes="0"/>
@@ -65,7 +66,12 @@
                                       <EmptySpace type="unrelated" max="-2" attributes="0"/>
                                       <Group type="103" groupAlignment="0" attributes="0">
                                           <Component id="textoDataDistribuicao" alignment="0" min="-2" pref="150" max="-2" attributes="0"/>
-                                          <Component id="comboProdutoDistribuicao" alignment="0" min="-2" pref="285" max="-2" attributes="0"/>
+                                          <Group type="102" alignment="0" attributes="0">
+                                              <Component id="textoCodigoDistribuicao" min="-2" pref="150" max="-2" attributes="0"/>
+                                              <EmptySpace type="unrelated" max="-2" attributes="0"/>
+                                              <Component id="botaoBuscarCodigoDistribuicao" min="-2" max="-2" attributes="0"/>
+                                          </Group>
+                                          <Component id="comboProdutoDistribuicao" alignment="0" min="-2" pref="340" max="-2" attributes="0"/>
                                           <Component id="textoQuantidadeDistribuicao" alignment="0" min="-2" pref="150" max="-2" attributes="0"/>
                                           <Component id="textoLoteSugerido" alignment="0" min="-2" pref="150" max="-2" attributes="0"/>
                                       </Group>
@@ -97,6 +103,12 @@
                       <Group type="103" groupAlignment="3" attributes="0">
                           <Component id="jLabel2" alignment="3" min="-2" max="-2" attributes="0"/>
                           <Component id="textoDataDistribuicao" alignment="3" min="-2" max="-2" attributes="0"/>
+                      </Group>
+                      <EmptySpace type="separate" max="-2" attributes="0"/>
+                      <Group type="103" groupAlignment="3" attributes="0">
+                          <Component id="jLabel7" alignment="3" min="-2" max="-2" attributes="0"/>
+                          <Component id="textoCodigoDistribuicao" alignment="3" min="-2" max="-2" attributes="0"/>
+                          <Component id="botaoBuscarCodigoDistribuicao" alignment="3" min="-2" max="-2" attributes="0"/>
                       </Group>
                       <EmptySpace type="separate" max="-2" attributes="0"/>
                       <Group type="103" groupAlignment="3" attributes="0">
@@ -141,6 +153,18 @@
                 <Property name="formatterFactory" type="javax.swing.JFormattedTextField$AbstractFormatterFactory" editor="org.netbeans.modules.form.editors.AbstractFormatterFactoryEditor" preCode="try {" postCode="} catch (java.text.ParseException ex) {&#xa;ex.printStackTrace();&#xa;}">
                   <Format format="##/##/####" subtype="-1" type="5"/>
                 </Property>
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JLabel" name="jLabel7">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="C&#xf3;digo:"/>
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JTextField" name="textoCodigoDistribuicao">
+            </Component>
+            <Component class="javax.swing.JButton" name="botaoBuscarCodigoDistribuicao">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Buscar"/>
               </Properties>
             </Component>
             <Component class="javax.swing.JLabel" name="jLabel3">
@@ -286,7 +310,9 @@
                   <Group type="102" attributes="0">
                       <EmptySpace min="-2" pref="35" max="-2" attributes="0"/>
                       <Component id="botaoDetalhesDistribuicao" min="-2" max="-2" attributes="0"/>
-                      <EmptySpace pref="111" max="32767" attributes="0"/>
+                      <EmptySpace type="separate" max="-2" attributes="0"/>
+                      <Component id="botaoExcluirDistribuicao" min="-2" max="-2" attributes="0"/>
+                      <EmptySpace pref="40" max="32767" attributes="0"/>
                       <Component id="botaoVoltarListagemDistribuicao" min="-2" max="-2" attributes="0"/>
                       <EmptySpace min="-2" pref="86" max="-2" attributes="0"/>
                   </Group>
@@ -305,6 +331,7 @@
                       <EmptySpace type="unrelated" max="-2" attributes="0"/>
                       <Group type="103" groupAlignment="3" attributes="0">
                           <Component id="botaoDetalhesDistribuicao" alignment="3" min="-2" max="-2" attributes="0"/>
+                          <Component id="botaoExcluirDistribuicao" alignment="3" min="-2" max="-2" attributes="0"/>
                           <Component id="botaoVoltarListagemDistribuicao" alignment="3" min="-2" max="-2" attributes="0"/>
                       </Group>
                       <EmptySpace pref="226" max="32767" attributes="0"/>
@@ -370,6 +397,11 @@
             <Component class="javax.swing.JButton" name="botaoDetalhesDistribuicao">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Ver detalhes"/>
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JButton" name="botaoExcluirDistribuicao">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Excluir"/>
               </Properties>
             </Component>
             <Component class="javax.swing.JButton" name="botaoVoltarListagemDistribuicao">

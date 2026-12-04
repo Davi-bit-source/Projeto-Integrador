@@ -15,6 +15,9 @@ import models.ResumoProduto;
 
 public class DoacaoDao {
 
+    // Validade além disso é tratada como erro de digitação
+    private static final int ANOS_MAXIMOS_VALIDADE = 10;
+
     private final LoteDao loteDao = new LoteDao();
     private final ProdutoDao produtoDao = new ProdutoDao();
 
@@ -169,6 +172,10 @@ public class DoacaoDao {
         if (lote.getDataValidade().isBefore(LocalDate.now())) {
             throw new IllegalArgumentException(
                     "O produto " + produto.getNome() + " está vencido e não pode entrar no estoque.");
+        }
+        if (lote.getDataValidade().isAfter(LocalDate.now().plusYears(ANOS_MAXIMOS_VALIDADE))) {
+            throw new IllegalArgumentException("Confira a data de validade: ela passa de "
+                    + ANOS_MAXIMOS_VALIDADE + " anos a partir de hoje.");
         }
 
         LoteDao.validarQuantidade(lote.getQuantidadeInicial(), produto);

@@ -59,6 +59,8 @@ public class TelaDoacao extends javax.swing.JFrame {
         tabelaItensDoacao.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
         // Aba Doação
+        botaoBuscarCodigoDoacao.addActionListener(e -> buscarPorCodigo());
+        textoCodigoDoacao.addActionListener(e -> buscarPorCodigo()); // Enter no campo
         botaoAdicionarItemDoacao.addActionListener(e -> adicionarItem());
         botaoRemoverItemDoacao.addActionListener(e -> removerItem());
         botaoSalvarDoacao.addActionListener(e -> salvar());
@@ -101,6 +103,20 @@ public class TelaDoacao extends javax.swing.JFrame {
         for (Produto produto : produtos) {
             comboProdutoDoacao.addItem(Formatos.produto(produto));
         }
+    }
+
+    // Seleciona na caixa o produto do código informado (RF04)
+    private void buscarPorCodigo() {
+        String codigo = textoCodigoDoacao.getText().trim();
+
+        for (int posicao = 0; posicao < produtos.size(); posicao++) {
+            if (produtos.get(posicao).getCodigo().equalsIgnoreCase(codigo)) {
+                comboProdutoDoacao.setSelectedIndex(posicao);
+                textoQuantidadeDoacao.requestFocusInWindow();
+                return;
+            }
+        }
+        avisar("Nenhum produto cadastrado com esse código.");
     }
 
     private void adicionarItem() {
@@ -176,6 +192,7 @@ public class TelaDoacao extends javax.swing.JFrame {
     // Esvazia o formulário e sugere a data de hoje
     private void limparFormulario() {
         textoDataDoacao.setText(Formatos.data(LocalDate.now()));
+        textoCodigoDoacao.setText("");
         textoQuantidadeDoacao.setText("");
         textoValidadeDoacao.setText("");
         itens.clear();
@@ -267,6 +284,9 @@ public class TelaDoacao extends javax.swing.JFrame {
         jPanel1 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
         textoDataDoacao = new javax.swing.JFormattedTextField();
+        jLabel7 = new javax.swing.JLabel();
+        textoCodigoDoacao = new javax.swing.JTextField();
+        botaoBuscarCodigoDoacao = new javax.swing.JButton();
         jLabel3 = new javax.swing.JLabel();
         comboProdutoDoacao = new javax.swing.JComboBox<>();
         jLabel4 = new javax.swing.JLabel();
@@ -297,6 +317,10 @@ public class TelaDoacao extends javax.swing.JFrame {
         } catch (java.text.ParseException ex) {
             ex.printStackTrace();
         }
+
+        jLabel7.setText("Código:");
+
+        botaoBuscarCodigoDoacao.setText("Buscar");
 
         jLabel3.setText("Produto:");
 
@@ -361,9 +385,15 @@ public class TelaDoacao extends javax.swing.JFrame {
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                                 .addComponent(textoDataDoacao, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 53, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(textoCodigoDoacao, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(botaoBuscarCodigoDoacao))
+                            .addGroup(jPanel1Layout.createSequentialGroup()
                                 .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 53, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(comboProdutoDoacao, javax.swing.GroupLayout.PREFERRED_SIZE, 285, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addComponent(comboProdutoDoacao, javax.swing.GroupLayout.PREFERRED_SIZE, 340, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addGroup(jPanel1Layout.createSequentialGroup()
                                 .addComponent(jLabel4)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -387,11 +417,16 @@ public class TelaDoacao extends javax.swing.JFrame {
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(61, 61, 61)
+                .addGap(24, 24, 24)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel2)
                     .addComponent(textoDataDoacao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel7)
+                    .addComponent(textoCodigoDoacao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(botaoBuscarCodigoDoacao))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel3)
                     .addComponent(comboProdutoDoacao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -518,6 +553,7 @@ public class TelaDoacao extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTabbedPane abasDoacao;
     private javax.swing.JButton botaoAdicionarItemDoacao;
+    private javax.swing.JButton botaoBuscarCodigoDoacao;
     private javax.swing.JButton botaoDetalhesDoacao;
     private javax.swing.JButton botaoLimparDoacao;
     private javax.swing.JButton botaoRemoverItemDoacao;
@@ -530,6 +566,7 @@ public class TelaDoacao extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane1;
@@ -537,6 +574,7 @@ public class TelaDoacao extends javax.swing.JFrame {
     private javax.swing.JTable tabelaDoacoes;
     private javax.swing.JTable tabelaItensDoacao;
     private javax.swing.JTextField textoBuscarDoacao;
+    private javax.swing.JTextField textoCodigoDoacao;
     private javax.swing.JFormattedTextField textoDataDoacao;
     private javax.swing.JTextField textoQuantidadeDoacao;
     private javax.swing.JFormattedTextField textoValidadeDoacao;

@@ -4,14 +4,19 @@
  */
 package visao;
 
+import dao.LoteDao;
 import dao.ProdutoDao;
 import java.io.UncheckedIOException;
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import javax.swing.JOptionPane;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
+import models.Lote;
 import models.Produto;
 
 /**
@@ -24,6 +29,7 @@ public class TelaProduto extends javax.swing.JFrame {
 
     // Acesso aos dados dos produtos (produtos.csv)
     private final ProdutoDao produtoDao = new ProdutoDao();
+    private final LoteDao loteDao = new LoteDao();
  
     // Produto que está sendo editado (null = cadastrando um produto novo)
     private Produto produtoEmEdicao = null;
@@ -51,6 +57,10 @@ public class TelaProduto extends javax.swing.JFrame {
         caixaSemCodigo.addActionListener(e -> atualizarCampoCodigo());
  
         // Aba Listar
+        int[] larguras = {115, 200, 75, 115, 65, 60};
+        for (int coluna = 0; coluna < larguras.length; coluna++) {
+            tabelaListagemProdutos.getColumnModel().getColumn(coluna).setPreferredWidth(larguras[coluna]);
+        }
         botaoEditarProduto.addActionListener(e -> editarSelecionado());
         botaoExcluirProduto.addActionListener(e -> excluirSelecionado());
         botaoVoltarListagem.addActionListener(e -> voltar());
@@ -192,8 +202,14 @@ public class TelaProduto extends javax.swing.JFrame {
     // ---------- Aba Listar ----------
  
     private void carregarTabela() {
+        // Saldo de cada produto: soma de todos os lotes dele, inclusive vencidos
+        Map<Integer, BigDecimal> saldos = new HashMap<>();
+
         try {
             produtosListados = produtoDao.buscarPorTexto(textoBuscar.getText());
+            for (Lote lote : loteDao.listar()) {
+                saldos.merge(lote.getProduto().getId(), lote.getSaldoAtual(), BigDecimal::add);
+            }
         } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
             tratarErro(e);
             return;
@@ -207,7 +223,8 @@ public class TelaProduto extends javax.swing.JFrame {
                 produto.getNome(),
                 produto.getConteudo(),
                 produto.getMarca(),
-                produto.getUnidadeMedida()
+                produto.getUnidadeMedida(),
+                Formatos.quantidade(saldos.getOrDefault(produto.getId(), BigDecimal.ZERO))
             });
         }
     }
@@ -435,17 +452,17 @@ public class TelaProduto extends javax.swing.JFrame {
 
         tabelaListagemProdutos.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null}
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
             },
             new String [] {
-                "EAN", "Nome", "Conteudo", "Marca", "Unidade"
+                "EAN", "Nome", "Conteudo", "Marca", "Unidade", "Saldo"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false, false
+                false, false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -465,10 +482,10 @@ public class TelaProduto extends javax.swing.JFrame {
         jPanel3.setLayout(jPanel3Layout);
         jPanel3Layout.setHorizontalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+            .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 640, Short.MAX_VALUE)
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addGap(53, 53, 53)
-                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(textoBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))

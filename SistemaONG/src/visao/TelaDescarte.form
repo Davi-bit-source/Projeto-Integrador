@@ -65,7 +65,7 @@
                                       <EmptySpace type="unrelated" max="-2" attributes="0"/>
                                       <Group type="103" groupAlignment="0" attributes="0">
                                           <Component id="textoDataDescarte" alignment="0" min="-2" pref="150" max="-2" attributes="0"/>
-                                          <Component id="comboMotivoDescarte" alignment="0" min="-2" pref="150" max="-2" attributes="0"/>
+                                          <Component id="comboMotivoDescarte" alignment="0" min="-2" pref="180" max="-2" attributes="0"/>
                                           <Component id="comboLoteDescarte" alignment="0" min="-2" pref="150" max="-2" attributes="0"/>
                                           <Component id="textoQuantidadeDescarte" alignment="0" min="-2" pref="150" max="-2" attributes="0"/>
                                       </Group>
