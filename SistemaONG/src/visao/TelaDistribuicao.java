@@ -71,6 +71,9 @@ public class TelaDistribuicao extends javax.swing.JFrame {
         botaoExcluirDistribuicao.addActionListener(e -> excluir());
         botaoVoltarListagemDistribuicao.addActionListener(e -> dispose());
 
+        botaoBuscarListaDistribuicao.addActionListener(e -> carregarHistorico());
+        textoBuscarDistribuicao.addActionListener(e -> carregarHistorico());
+
         // Filtra a tabela enquanto o usuário digita no campo Buscar
         textoBuscarDistribuicao.getDocument().addDocumentListener(new DocumentListener() {
             @Override
@@ -284,6 +287,7 @@ public class TelaDistribuicao extends javax.swing.JFrame {
         String procurado = textoBuscarDistribuicao.getText().trim().toLowerCase();
         List<Distribuicao> distribuicoes;
         String texto;
+        boolean achou;
 
         modelo.setRowCount(0);
         distribuicoesListadas.clear();
@@ -295,12 +299,19 @@ public class TelaDistribuicao extends javax.swing.JFrame {
         }
 
         for (Distribuicao distribuicao : distribuicoes) {
-            // A busca olha o código, a data e o nome dos produtos
+            // A busca olha o código, a data, o nome e o código dos produtos
             texto = distribuicao.getId() + " " + Formatos.data(distribuicao.getDataDistribuicao());
             for (ItemDistribuicao item : distribuicao.getItens()) {
                 texto += " " + item.getLote().getProduto().getNome();
             }
-            if (texto.toLowerCase().contains(procurado)) {
+            achou = texto.toLowerCase().contains(procurado);
+            // O código do produto só vale inteiro, para um número curto não trazer tudo
+            for (ItemDistribuicao item : distribuicao.getItens()) {
+                if (item.getLote().getProduto().getCodigo().equalsIgnoreCase(procurado)) {
+                    achou = true;
+                }
+            }
+            if (achou) {
                 distribuicoesListadas.add(distribuicao);
                 modelo.addRow(new Object[] {
                     distribuicao.getId(),
@@ -414,6 +425,7 @@ public class TelaDistribuicao extends javax.swing.JFrame {
         jPanel2 = new javax.swing.JPanel();
         jLabel6 = new javax.swing.JLabel();
         textoBuscarDistribuicao = new javax.swing.JTextField();
+        botaoBuscarListaDistribuicao = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         tabelaDistribuicoes = new javax.swing.JTable();
         botaoDetalhesDistribuicao = new javax.swing.JButton();
@@ -563,6 +575,8 @@ public class TelaDistribuicao extends javax.swing.JFrame {
 
         textoBuscarDistribuicao.setBackground(new java.awt.Color(204, 204, 204));
 
+        botaoBuscarListaDistribuicao.setText("Buscar");
+
         tabelaDistribuicoes.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null},
@@ -601,6 +615,8 @@ public class TelaDistribuicao extends javax.swing.JFrame {
                 .addComponent(jLabel6)
                 .addGap(18, 18, 18)
                 .addComponent(textoBuscarDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(botaoBuscarListaDistribuicao)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addGap(35, 35, 35)
@@ -617,7 +633,8 @@ public class TelaDistribuicao extends javax.swing.JFrame {
                 .addGap(19, 19, 19)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel6)
-                    .addComponent(textoBuscarDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(textoBuscarDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(botaoBuscarListaDistribuicao))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 176, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -673,6 +690,7 @@ public class TelaDistribuicao extends javax.swing.JFrame {
     private javax.swing.JTabbedPane abasDistribuicao;
     private javax.swing.JButton botaoAdicionarItemDistribuicao;
     private javax.swing.JButton botaoBuscarCodigoDistribuicao;
+    private javax.swing.JButton botaoBuscarListaDistribuicao;
     private javax.swing.JButton botaoDetalhesDistribuicao;
     private javax.swing.JButton botaoExcluirDistribuicao;
     private javax.swing.JButton botaoLimparDistribuicao;

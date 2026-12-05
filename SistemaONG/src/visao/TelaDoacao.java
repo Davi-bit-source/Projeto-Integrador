@@ -71,6 +71,9 @@ public class TelaDoacao extends javax.swing.JFrame {
         botaoDetalhesDoacao.addActionListener(e -> verDetalhes());
         botaoVoltarListagemDoacao.addActionListener(e -> dispose());
 
+        botaoBuscarListaDoacao.addActionListener(e -> carregarHistorico());
+        textoBuscarDoacao.addActionListener(e -> carregarHistorico());
+
         // Filtra a tabela enquanto o usuário digita no campo Buscar
         textoBuscarDoacao.getDocument().addDocumentListener(new DocumentListener() {
             @Override
@@ -207,6 +210,7 @@ public class TelaDoacao extends javax.swing.JFrame {
         String procurado = textoBuscarDoacao.getText().trim().toLowerCase();
         List<Doacao> doacoes;
         String texto;
+        boolean achou;
 
         modelo.setRowCount(0);
         doacoesListadas.clear();
@@ -218,12 +222,19 @@ public class TelaDoacao extends javax.swing.JFrame {
         }
 
         for (Doacao doacao : doacoes) {
-            // A busca olha o código, a data e o nome dos produtos
+            // A busca olha o código, a data, o nome e o código dos produtos
             texto = doacao.getId() + " " + Formatos.data(doacao.getDataRecebimento());
             for (Lote lote : doacao.getLotes()) {
                 texto += " " + lote.getProduto().getNome();
             }
-            if (texto.toLowerCase().contains(procurado)) {
+            achou = texto.toLowerCase().contains(procurado);
+            // O código do produto só vale inteiro, para um número curto não trazer tudo
+            for (Lote lote : doacao.getLotes()) {
+                if (lote.getProduto().getCodigo().equalsIgnoreCase(procurado)) {
+                    achou = true;
+                }
+            }
+            if (achou) {
                 doacoesListadas.add(doacao);
                 modelo.addRow(new Object[] {
                     doacao.getId(),
@@ -303,6 +314,7 @@ public class TelaDoacao extends javax.swing.JFrame {
         jPanel2 = new javax.swing.JPanel();
         jLabel6 = new javax.swing.JLabel();
         textoBuscarDoacao = new javax.swing.JTextField();
+        botaoBuscarListaDoacao = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         tabelaDoacoes = new javax.swing.JTable();
         botaoDetalhesDoacao = new javax.swing.JButton();
@@ -458,6 +470,8 @@ public class TelaDoacao extends javax.swing.JFrame {
 
         textoBuscarDoacao.setBackground(new java.awt.Color(204, 204, 204));
 
+        botaoBuscarListaDoacao.setText("Buscar");
+
         tabelaDoacoes.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null},
@@ -485,6 +499,8 @@ public class TelaDoacao extends javax.swing.JFrame {
                 .addComponent(jLabel6)
                 .addGap(18, 18, 18)
                 .addComponent(textoBuscarDoacao, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(botaoBuscarListaDoacao)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addGap(35, 35, 35)
@@ -499,7 +515,8 @@ public class TelaDoacao extends javax.swing.JFrame {
                 .addGap(19, 19, 19)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel6)
-                    .addComponent(textoBuscarDoacao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(textoBuscarDoacao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(botaoBuscarListaDoacao))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 176, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -554,6 +571,7 @@ public class TelaDoacao extends javax.swing.JFrame {
     private javax.swing.JTabbedPane abasDoacao;
     private javax.swing.JButton botaoAdicionarItemDoacao;
     private javax.swing.JButton botaoBuscarCodigoDoacao;
+    private javax.swing.JButton botaoBuscarListaDoacao;
     private javax.swing.JButton botaoDetalhesDoacao;
     private javax.swing.JButton botaoLimparDoacao;
     private javax.swing.JButton botaoRemoverItemDoacao;
