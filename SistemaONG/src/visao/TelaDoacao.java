@@ -209,7 +209,6 @@ public class TelaDoacao extends javax.swing.JFrame {
         DefaultTableModel modelo = (DefaultTableModel) tabelaDoacoes.getModel();
         String procurado = textoBuscarDoacao.getText().trim().toLowerCase();
         List<Doacao> doacoes;
-        String texto;
         boolean achou;
 
         modelo.setRowCount(0);
@@ -222,12 +221,20 @@ public class TelaDoacao extends javax.swing.JFrame {
         }
 
         for (Doacao doacao : doacoes) {
-            // A busca olha o código, a data, o nome e o código dos produtos
-            texto = doacao.getId() + " " + Formatos.data(doacao.getDataRecebimento());
-            for (Lote lote : doacao.getLotes()) {
-                texto += " " + lote.getProduto().getNome();
+            if (procurado.matches("\\d+")) {
+                // Só números: é o código da doação, que precisa ser igual (a data não entra)
+                achou = String.valueOf(doacao.getId()).equals(procurado);
+            } else if (procurado.contains("/")) {
+                achou = Formatos.data(doacao.getDataRecebimento()).contains(procurado);
+            } else {
+                // Texto: nome do produto (campo vazio mostra tudo)
+                achou = procurado.isEmpty();
+                for (Lote lote : doacao.getLotes()) {
+                    if (lote.getProduto().getNome().toLowerCase().contains(procurado)) {
+                        achou = true;
+                    }
+                }
             }
-            achou = texto.toLowerCase().contains(procurado);
             // O código do produto só vale inteiro, para um número curto não trazer tudo
             for (Lote lote : doacao.getLotes()) {
                 if (lote.getProduto().getCodigo().equalsIgnoreCase(procurado)) {

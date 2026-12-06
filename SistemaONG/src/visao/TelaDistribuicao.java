@@ -286,7 +286,6 @@ public class TelaDistribuicao extends javax.swing.JFrame {
         DefaultTableModel modelo = (DefaultTableModel) tabelaDistribuicoes.getModel();
         String procurado = textoBuscarDistribuicao.getText().trim().toLowerCase();
         List<Distribuicao> distribuicoes;
-        String texto;
         boolean achou;
 
         modelo.setRowCount(0);
@@ -299,12 +298,20 @@ public class TelaDistribuicao extends javax.swing.JFrame {
         }
 
         for (Distribuicao distribuicao : distribuicoes) {
-            // A busca olha o código, a data, o nome e o código dos produtos
-            texto = distribuicao.getId() + " " + Formatos.data(distribuicao.getDataDistribuicao());
-            for (ItemDistribuicao item : distribuicao.getItens()) {
-                texto += " " + item.getLote().getProduto().getNome();
+            if (procurado.matches("\\d+")) {
+                // Só números: é o código da distribuição, que precisa ser igual (a data não entra)
+                achou = String.valueOf(distribuicao.getId()).equals(procurado);
+            } else if (procurado.contains("/")) {
+                achou = Formatos.data(distribuicao.getDataDistribuicao()).contains(procurado);
+            } else {
+                // Texto: nome do produto (campo vazio mostra tudo)
+                achou = procurado.isEmpty();
+                for (ItemDistribuicao item : distribuicao.getItens()) {
+                    if (item.getLote().getProduto().getNome().toLowerCase().contains(procurado)) {
+                        achou = true;
+                    }
+                }
             }
-            achou = texto.toLowerCase().contains(procurado);
             // O código do produto só vale inteiro, para um número curto não trazer tudo
             for (ItemDistribuicao item : distribuicao.getItens()) {
                 if (item.getLote().getProduto().getCodigo().equalsIgnoreCase(procurado)) {
