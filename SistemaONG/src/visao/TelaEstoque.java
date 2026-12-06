@@ -55,6 +55,9 @@ public class TelaEstoque extends javax.swing.JFrame {
         botaoAtualizarEstoque.addActionListener(e -> carregarEstoque());
         botaoVoltarEstoque.addActionListener(e -> dispose());
  
+        botaoBuscarEstoque.addActionListener(e -> carregarEstoque());
+        textoBuscarEstoque.addActionListener(e -> carregarEstoque());
+
         // Filtra a tabela enquanto o usuário digita no campo Buscar
         textoBuscarEstoque.getDocument().addDocumentListener(new DocumentListener() {
             @Override
@@ -196,6 +199,7 @@ public class TelaEstoque extends javax.swing.JFrame {
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         textoBuscarEstoque = new javax.swing.JTextField();
+        botaoBuscarEstoque = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         tabelaEstoque = new javax.swing.JTable();
         botaoAtualizarEstoque = new javax.swing.JButton();
@@ -206,6 +210,8 @@ public class TelaEstoque extends javax.swing.JFrame {
         jLabel1.setText("Buscar:");
 
         textoBuscarEstoque.setBackground(new java.awt.Color(204, 204, 204));
+
+        botaoBuscarEstoque.setText("Buscar");
 
         tabelaEstoque.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -243,6 +249,8 @@ public class TelaEstoque extends javax.swing.JFrame {
                 .addComponent(jLabel1)
                 .addGap(18, 18, 18)
                 .addComponent(textoBuscarEstoque, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(botaoBuscarEstoque)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(18, 18, 18)
@@ -257,7 +265,8 @@ public class TelaEstoque extends javax.swing.JFrame {
                 .addGap(19, 19, 19)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel1)
-                    .addComponent(textoBuscarEstoque, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(textoBuscarEstoque, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(botaoBuscarEstoque))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 300, Short.MAX_VALUE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -310,6 +319,7 @@ public class TelaEstoque extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTabbedPane abasEstoque;
+    private javax.swing.JButton botaoBuscarEstoque;
     private javax.swing.JButton botaoAtualizarEstoque;
     private javax.swing.JButton botaoVoltarEstoque;
     private javax.swing.JLabel jLabel1;
