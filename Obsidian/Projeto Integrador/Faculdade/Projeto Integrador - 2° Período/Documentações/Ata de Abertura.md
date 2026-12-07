@@ -50,5 +50,5 @@ Tema: "Controle de Doações e validade de Alimentos para ONG"
 - 07 e 08/12/2026 | Apresentação em Banca | 
 
 
-## Registro de Uso de IA
+
 

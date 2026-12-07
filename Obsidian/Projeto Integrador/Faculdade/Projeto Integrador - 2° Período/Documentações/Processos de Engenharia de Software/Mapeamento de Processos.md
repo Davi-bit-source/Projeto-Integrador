@@ -2,12 +2,6 @@
 # Mapeamento de Processos
 
 
-## Mapeamento de Processo de Desenvolvimento
-
-![[Modelo de Processo BPMN.svg]]
-
-
-
 ## Mapeamento de Processo de Négocio
 
 

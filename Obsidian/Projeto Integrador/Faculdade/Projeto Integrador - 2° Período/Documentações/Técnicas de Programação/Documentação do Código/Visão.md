@@ -13,6 +13,11 @@
  */
 package visao;
 
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import javax.swing.JFrame;
+import javax.swing.WindowConstants;
+
 /**
  *
  * @author davit
@@ -26,6 +31,32 @@ public class TelaPrincipal extends javax.swing.JFrame {
      */
     public TelaPrincipal() {
         initComponents();
+        configurarEventos();
+    }
+
+    // ---------- Eventos ----------
+
+    private void configurarEventos() {
+        botaoProduto.addActionListener(e -> abrirTela(new TelaProduto()));
+        botaoDoacao.addActionListener(e -> abrirTela(new TelaDoacao()));
+        botaoDistribuicao.addActionListener(e -> abrirTela(new TelaDistribuicao()));
+        botaoDescarte.addActionListener(e -> abrirTela(new TelaDescarte()));
+        botaoEstoque.addActionListener(e -> abrirTela(new TelaEstoque()));
+        botaoRelatorios.addActionListener(e -> abrirTela(new TelaRelatorios()));
+    }
+
+    // Esconde o menu e abre a tela; quando a tela fecha (Voltar ou X), o menu reaparece
+    private void abrirTela(JFrame tela) {
+        tela.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        tela.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosed(WindowEvent e) {
+                setVisible(true);
+            }
+        });
+        tela.setLocationRelativeTo(this);
+        setVisible(false);
+        tela.setVisible(true);
     }
 
     /**
@@ -39,23 +70,29 @@ public class TelaPrincipal extends javax.swing.JFrame {
 
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        jButton1 = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
-        jButton3 = new javax.swing.JButton();
-        jButton4 = new javax.swing.JButton();
+        botaoProduto = new javax.swing.JButton();
+        botaoDoacao = new javax.swing.JButton();
+        botaoDistribuicao = new javax.swing.JButton();
+        botaoDescarte = new javax.swing.JButton();
+        botaoEstoque = new javax.swing.JButton();
+        botaoRelatorios = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
         jLabel1.setText("Menu");
 
-        jButton1.setText("Tela Produto");
+        botaoProduto.setText("Tela Produto");
 
-        jButton2.setText("Tela de Doação");
+        botaoDoacao.setText("Tela de Doação");
 
-        jButton3.setText("Tela de Distribuição");
+        botaoDistribuicao.setText("Tela de Distribuição");
 
-        jButton4.setText("Tela de Descarte");
+        botaoDescarte.setText("Tela de Descarte");
+
+        botaoEstoque.setText("Tela Estoque");
+
+        botaoRelatorios.setText("Tela Relatórios");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -69,10 +106,12 @@ public class TelaPrincipal extends javax.swing.JFrame {
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGap(135, 135, 135)
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(jButton3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jButton1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jButton2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jButton4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                            .addComponent(botaoDistribuicao, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(botaoProduto, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(botaoDoacao, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(botaoDescarte, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(botaoEstoque, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(botaoRelatorios, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
                 .addContainerGap(117, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
@@ -80,15 +119,19 @@ public class TelaPrincipal extends javax.swing.JFrame {
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(jLabel1)
-                .addGap(31, 31, 31)
-                .addComponent(jButton1)
                 .addGap(18, 18, 18)
-                .addComponent(jButton2)
+                .addComponent(botaoProduto)
                 .addGap(18, 18, 18)
-                .addComponent(jButton3)
+                .addComponent(botaoDoacao)
                 .addGap(18, 18, 18)
-                .addComponent(jButton4)
-                .addContainerGap(72, Short.MAX_VALUE))
+                .addComponent(botaoDistribuicao)
+                .addGap(18, 18, 18)
+                .addComponent(botaoDescarte)
+                .addGap(18, 18, 18)
+                .addComponent(botaoEstoque)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 15, Short.MAX_VALUE)
+                .addComponent(botaoRelatorios)
+                .addContainerGap())
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -137,14 +180,17 @@ public class TelaPrincipal extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify                     
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JButton jButton3;
-    private javax.swing.JButton jButton4;
+    private javax.swing.JButton botaoDescarte;
+    private javax.swing.JButton botaoDistribuicao;
+    private javax.swing.JButton botaoDoacao;
+    private javax.swing.JButton botaoEstoque;
+    private javax.swing.JButton botaoProduto;
+    private javax.swing.JButton botaoRelatorios;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;
     // End of variables declaration                   
 }
+
 
 ```
 
@@ -159,6 +205,21 @@ public class TelaPrincipal extends javax.swing.JFrame {
  */
 package visao;
 
+import dao.LoteDao;
+import dao.ProdutoDao;
+import java.io.UncheckedIOException;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import javax.swing.JOptionPane;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.table.DefaultTableModel;
+import models.Lote;
+import models.Produto;
+
 /**
  *
  * @author davit
@@ -167,12 +228,281 @@ public class TelaProduto extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaProduto.class.getName());
 
+    // Acesso aos dados dos produtos (produtos.csv)
+    private final ProdutoDao produtoDao = new ProdutoDao();
+    private final LoteDao loteDao = new LoteDao();
+ 
+    // Produto que está sendo editado (null = cadastrando um produto novo)
+    private Produto produtoEmEdicao = null;
+ 
+    // Produtos exibidos na tabela, na mesma ordem das linhas
+    private List<Produto> produtosListados = new ArrayList<>();
+ 
     /**
      * Creates new form telaProduto
      */
     public TelaProduto() {
         initComponents();
+        configurarEventos();
+        carregarTabela();
     }
+    
+    // ---------- Eventos ----------
+ 
+    private void configurarEventos() {
+        // Aba Cadastrar / Editar
+        botaoSalvarProduto.addActionListener(e -> salvar());
+        botaoLimparProduto.addActionListener(e -> limparFormulario());
+        botaoCancelarProduto.addActionListener(e -> cancelar());
+        botaoVoltarCadastro.addActionListener(e -> voltar());
+        caixaSemCodigo.addActionListener(e -> atualizarCampoCodigo());
+ 
+        // Aba Listar
+        int[] larguras = {115, 200, 75, 115, 65, 60};
+        for (int coluna = 0; coluna < larguras.length; coluna++) {
+            tabelaListagemProdutos.getColumnModel().getColumn(coluna).setPreferredWidth(larguras[coluna]);
+        }
+        botaoEditarProduto.addActionListener(e -> editarSelecionado());
+        botaoExcluirProduto.addActionListener(e -> excluirSelecionado());
+        botaoVoltarListagem.addActionListener(e -> voltar());
+ 
+        botaoBuscarProduto.addActionListener(e -> carregarTabela());
+        textoBuscar.addActionListener(e -> carregarTabela());
+
+        // Filtra a tabela enquanto o usuário digita no campo Buscar
+        textoBuscar.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                carregarTabela();
+            }
+ 
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                carregarTabela();
+            }
+ 
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                carregarTabela();
+            }
+        });
+ 
+        // Atualiza a tabela sempre que o usuário troca de aba
+        abasProduto.addChangeListener(e -> carregarTabela());
+    }
+ 
+    // ---------- Aba Cadastrar / Editar ----------
+ 
+    private void salvar() {
+        int id = (produtoEmEdicao == null) ? 0 : produtoEmEdicao.getId();
+        boolean semCodigo = caixaSemCodigo.isSelected();
+        // Sem código de barras, o campo vai vazio e o DAO gera o código interno
+        String codigo = semCodigo ? "" : textoEAN.getText().trim();
+        Produto produto = new Produto(id,
+                codigo,
+                textoNome.getText().trim(),
+                textoConteudoProduto.getText().trim(),
+                textoMarcaProduto.getText().trim(),
+                (String) Unidades.getSelectedItem());
+        String mensagem;
+
+        try {
+            if (!semCodigo) {
+                // Valida o código antes, para o aviso de prefixo só aparecer em códigos válidos
+                produto.validarCodigo();
+                if (!confirmarPrefixo(produto.getCodigo())) {
+                    return;
+                }
+            }
+
+            if (produtoEmEdicao == null) {
+                if (semCodigo) {
+                    produtoDao.cadastrarSemCodigo(produto);
+                } else {
+                    produtoDao.cadastrar(produto);
+                }
+                mensagem = "Produto cadastrado com sucesso!";
+            } else {
+                if (semCodigo) {
+                    produtoDao.atualizarSemCodigo(produto);
+                } else {
+                    produtoDao.atualizar(produto);
+                }
+                mensagem = "Produto atualizado com sucesso!";
+            }
+
+            // Mostra o código gerado, para ele ser anotado no item
+            if (ProdutoDao.codigoInterno(produto.getCodigo())) {
+                mensagem += "\nCódigo interno: " + produto.getCodigo();
+            }
+            JOptionPane.showMessageDialog(this, mensagem);
+
+            limparFormulario();
+            carregarTabela();
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+        }
+    }
+
+    // Item sem código de barras: o campo fica desativado e mostra o código interno, se já houver
+    private void atualizarCampoCodigo() {
+        boolean semCodigo = caixaSemCodigo.isSelected();
+        boolean temCodigoInterno = produtoEmEdicao != null
+                && ProdutoDao.codigoInterno(produtoEmEdicao.getCodigo());
+
+        textoEAN.setEnabled(!semCodigo);
+        if (semCodigo) {
+            textoEAN.setText(temCodigoInterno ? produtoEmEdicao.getCodigo() : "");
+        } else if (ProdutoDao.codigoInterno(textoEAN.getText())) {
+            textoEAN.setText("");
+        }
+    }
+
+    // RN03: prefixo 20 a 29 recebe código interno; EAN-13 que não começa com 789 ou 790 gera só um aviso
+    private boolean confirmarPrefixo(String codigo) {
+        boolean mudou = produtoEmEdicao == null || !produtoEmEdicao.getCodigo().equals(codigo);
+
+        if (ProdutoDao.usaPrefixoDeLoja(codigo)) {
+            if (mudou) {
+                JOptionPane.showMessageDialog(this,
+                        "Códigos que começam com 20 a 29 são de uso interno de lojas.\n"
+                        + "O produto vai receber um código interno do sistema.");
+            }
+            return true;
+        }
+        if (codigo.length() == 13 && !codigo.startsWith("789") && !codigo.startsWith("790")) {
+            int resposta = JOptionPane.showConfirmDialog(this,
+                    "O código não começa com 789 ou 790 (prefixo do Brasil).\n"
+                    + "Pode ser um produto importado. Deseja continuar?",
+                    "Aviso", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            return resposta == JOptionPane.YES_OPTION;
+        }
+        return true;
+    }
+
+    // Limpa os campos e volta ao modo de cadastro de produto novo
+    private void limparFormulario() {
+        produtoEmEdicao = null;
+        caixaSemCodigo.setSelected(false);
+        textoEAN.setEnabled(true);
+        textoEAN.setText("");
+        textoNome.setText("");
+        textoConteudoProduto.setText("");
+        textoMarcaProduto.setText("");
+        Unidades.setSelectedIndex(0);
+        textoEAN.requestFocusInWindow();
+    }
+ 
+    private void cancelar() {
+        limparFormulario();
+        abasProduto.setSelectedIndex(1); // volta para a aba Listar
+    }
+ 
+    private void voltar() {
+        // Por enquanto só fecha esta tela; depois será trocado para reabrir a TelaPrincipal
+        dispose();
+    }
+ 
+    // ---------- Aba Listar ----------
+ 
+    private void carregarTabela() {
+        // Saldo de cada produto: soma de todos os lotes dele, inclusive vencidos
+        Map<Integer, BigDecimal> saldos = new HashMap<>();
+
+        try {
+            produtosListados = produtoDao.buscarPorTexto(textoBuscar.getText());
+            for (Lote lote : loteDao.listar()) {
+                saldos.merge(lote.getProduto().getId(), lote.getSaldoAtual(), BigDecimal::add);
+            }
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+ 
+        DefaultTableModel modelo = (DefaultTableModel) tabelaListagemProdutos.getModel();
+        modelo.setRowCount(0);
+        for (Produto produto : produtosListados) {
+            modelo.addRow(new Object[] {
+                produto.getCodigo(),
+                produto.getNome(),
+                produto.getConteudo(),
+                produto.getMarca(),
+                produto.getUnidadeMedida(),
+                Formatos.quantidade(saldos.getOrDefault(produto.getId(), BigDecimal.ZERO))
+            });
+        }
+    }
+ 
+    private void editarSelecionado() {
+        Produto produto = produtoSelecionado();
+        if (produto == null) {
+            return;
+        }
+ 
+        produtoEmEdicao = produto;
+        caixaSemCodigo.setSelected(ProdutoDao.codigoInterno(produto.getCodigo()));
+        textoEAN.setEnabled(!caixaSemCodigo.isSelected());
+        textoEAN.setText(produto.getCodigo());
+        textoNome.setText(produto.getNome());
+        textoConteudoProduto.setText(produto.getConteudo());
+        textoMarcaProduto.setText(produto.getMarca());
+        Unidades.setSelectedItem(produto.getUnidadeMedida());
+ 
+        abasProduto.setSelectedIndex(0); // vai para a aba Cadastrar / Editar
+    }
+ 
+    private void excluirSelecionado() {
+        Produto produto = produtoSelecionado();
+        if (produto == null) {
+            return;
+        }
+ 
+        int resposta = JOptionPane.showConfirmDialog(this,
+                "Deseja excluir o produto \"" + produto.getNome() + "\"?",
+                "Confirmar exclusão", JOptionPane.YES_NO_OPTION);
+        if (resposta != JOptionPane.YES_OPTION) {
+            return;
+        }
+ 
+        try {
+            produtoDao.excluir(produto.getId());
+ 
+            // Se o produto excluído estava aberto para edição, limpa o formulário
+            if (produtoEmEdicao != null && produtoEmEdicao.getId() == produto.getId()) {
+                limparFormulario();
+            }
+            carregarTabela();
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+        }
+    }
+ 
+    // Produto da linha selecionada na tabela (ou null, avisando o usuário)
+    private Produto produtoSelecionado() {
+        int linha = tabelaListagemProdutos.getSelectedRow();
+        if (linha < 0) {
+            JOptionPane.showMessageDialog(this, "Selecione um produto na tabela.",
+                    "Atenção", JOptionPane.WARNING_MESSAGE);
+            return null;
+        }
+        return produtosListados.get(tabelaListagemProdutos.convertRowIndexToModel(linha));
+    }
+ 
+    // ---------- Mensagens ----------
+ 
+    private void tratarErro(RuntimeException e) {
+        if (e instanceof UncheckedIOException) {
+            JOptionPane.showMessageDialog(this,
+                    "Não foi possível acessar os arquivos de dados.\n" + e.getMessage(),
+                    "Erro", JOptionPane.ERROR_MESSAGE);
+        } else {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Atenção", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+    
+    
+    
+    
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -192,16 +522,20 @@ public class TelaProduto extends javax.swing.JFrame {
         jLabel5 = new javax.swing.JLabel();
         jLabel6 = new javax.swing.JLabel();
         textoEAN = new javax.swing.JTextField();
+        caixaSemCodigo = new javax.swing.JCheckBox();
         textoNome = new javax.swing.JTextField();
-        Categorias = new javax.swing.JComboBox<>();
         Unidades = new javax.swing.JComboBox<>();
         botaoSalvarProduto = new javax.swing.JButton();
         botaoLimparProduto = new javax.swing.JButton();
         botaoCancelarProduto = new javax.swing.JButton();
         botaoVoltarCadastro = new javax.swing.JButton();
+        textoMarcaProduto = new javax.swing.JTextField();
+        jLabel7 = new javax.swing.JLabel();
+        textoConteudoProduto = new javax.swing.JTextField();
         jPanel3 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         textoBuscar = new javax.swing.JTextField();
+        botaoBuscarProduto = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         tabelaListagemProdutos = new javax.swing.JTable();
         botaoEditarProduto = new javax.swing.JButton();
@@ -216,18 +550,17 @@ public class TelaProduto extends javax.swing.JFrame {
 
         jLabel4.setText("Nome:");
 
-        jLabel5.setText("Categoria:");
+        jLabel5.setText("Marca:");
 
         jLabel6.setText("Unidade:");
 
         textoEAN.setBackground(new java.awt.Color(204, 204, 204));
-        textoEAN.setForeground(new java.awt.Color(204, 204, 204));
+
+        caixaSemCodigo.setText("Sem código de barras");
 
         textoNome.setBackground(new java.awt.Color(204, 204, 204));
 
-        Categorias.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Arroz" }));
-
-        Unidades.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Kg", "Pacotes", "Litros", " " }));
+        Unidades.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "un", "pacote", "kg", "L" }));
 
         botaoSalvarProduto.setText("Salvar");
 
@@ -237,6 +570,13 @@ public class TelaProduto extends javax.swing.JFrame {
 
         botaoVoltarCadastro.setText("Voltar");
 
+        textoMarcaProduto.setBackground(new java.awt.Color(204, 204, 204));
+        textoMarcaProduto.addActionListener(this::textoMarcaProdutoActionPerformed);
+
+        jLabel7.setText("Conteúdo:");
+
+        textoConteudoProduto.setBackground(new java.awt.Color(204, 204, 204));
+
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
         jPanel2Layout.setHorizontalGroup(
@@ -244,6 +584,11 @@ public class TelaProduto extends javax.swing.JFrame {
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addGap(27, 27, 27)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addComponent(jLabel6)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(Unidades, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(caixaSemCodigo)
                     .addGroup(jPanel2Layout.createSequentialGroup()
                         .addComponent(botaoSalvarProduto)
                         .addGap(18, 18, 18)
@@ -253,21 +598,21 @@ public class TelaProduto extends javax.swing.JFrame {
                         .addGap(18, 18, 18)
                         .addComponent(botaoVoltarCadastro))
                     .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addComponent(jLabel5)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(Categorias, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addComponent(jLabel6)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(Unidades, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(jPanel2Layout.createSequentialGroup()
                         .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(textoNome, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(textoEAN, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                            .addComponent(textoEAN, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addComponent(jLabel5)
+                        .addGap(18, 18, 18)
+                        .addComponent(textoMarcaProduto, javax.swing.GroupLayout.PREFERRED_SIZE, 82, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addComponent(jLabel7)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(textoConteudoProduto, javax.swing.GroupLayout.PREFERRED_SIZE, 79, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(27, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
@@ -277,19 +622,25 @@ public class TelaProduto extends javax.swing.JFrame {
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel3)
                     .addComponent(textoEAN, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(caixaSemCodigo)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel4)
                     .addComponent(textoNome, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(9, 9, 9)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 21, Short.MAX_VALUE)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel5)
-                    .addComponent(Categorias, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jLabel7)
+                    .addComponent(textoConteudoProduto, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel6)
-                    .addComponent(Unidades, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 47, Short.MAX_VALUE)
+                    .addComponent(jLabel5)
+                    .addComponent(textoMarcaProduto, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(19, 19, 19)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel6, javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(Unidades, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(31, 31, 31)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(botaoSalvarProduto)
                     .addComponent(botaoLimparProduto)
@@ -304,19 +655,21 @@ public class TelaProduto extends javax.swing.JFrame {
 
         textoBuscar.setBackground(new java.awt.Color(204, 204, 204));
 
+        botaoBuscarProduto.setText("Buscar");
+
         tabelaListagemProdutos.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
             },
             new String [] {
-                "EAN", "Nome", "Categoria", "Unidade"
+                "EAN", "Nome", "Conteudo", "Marca", "Unidade", "Saldo"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false
+                false, false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -336,12 +689,14 @@ public class TelaProduto extends javax.swing.JFrame {
         jPanel3.setLayout(jPanel3Layout);
         jPanel3Layout.setHorizontalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+            .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 640, Short.MAX_VALUE)
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addGap(53, 53, 53)
-                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(textoBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(botaoBuscarProduto)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addGap(45, 45, 45)
@@ -358,7 +713,8 @@ public class TelaProduto extends javax.swing.JFrame {
                 .addGap(19, 19, 19)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel1)
-                    .addComponent(textoBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(textoBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(botaoBuscarProduto))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 180, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -366,7 +722,7 @@ public class TelaProduto extends javax.swing.JFrame {
                     .addComponent(botaoEditarProduto)
                     .addComponent(botaoExcluirProduto)
                     .addComponent(botaoVoltarListagem))
-                .addContainerGap(9, Short.MAX_VALUE))
+                .addContainerGap(46, Short.MAX_VALUE))
         );
 
         abasProduto.addTab("Listar", jPanel3);
@@ -396,6 +752,10 @@ public class TelaProduto extends javax.swing.JFrame {
         pack();
     }// </editor-fold>                        
 
+    private void textoMarcaProdutoActionPerformed(java.awt.event.ActionEvent evt) {                                                  
+        // TODO add your handling code here:
+    }                                                 
+
     /**
      * @param args the command line arguments
      */
@@ -422,9 +782,9 @@ public class TelaProduto extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify                     
-    private javax.swing.JComboBox<String> Categorias;
     private javax.swing.JComboBox<String> Unidades;
     private javax.swing.JTabbedPane abasProduto;
+    private javax.swing.JButton botaoBuscarProduto;
     private javax.swing.JButton botaoCancelarProduto;
     private javax.swing.JButton botaoEditarProduto;
     private javax.swing.JButton botaoExcluirProduto;
@@ -432,19 +792,23 @@ public class TelaProduto extends javax.swing.JFrame {
     private javax.swing.JButton botaoSalvarProduto;
     private javax.swing.JButton botaoVoltarCadastro;
     private javax.swing.JButton botaoVoltarListagem;
+    private javax.swing.JCheckBox caixaSemCodigo;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTable tabelaListagemProdutos;
     private javax.swing.JTextField textoBuscar;
+    private javax.swing.JTextField textoConteudoProduto;
     private javax.swing.JTextField textoEAN;
+    private javax.swing.JTextField textoMarcaProduto;
     private javax.swing.JTextField textoNome;
     // End of variables declaration                   
 }
@@ -463,6 +827,21 @@ public class TelaProduto extends javax.swing.JFrame {
  */
 package visao;
 
+import dao.DoacaoDao;
+import dao.ProdutoDao;
+import java.io.UncheckedIOException;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.ListSelectionModel;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.table.DefaultTableModel;
+import models.Doacao;
+import models.Lote;
+import models.Produto;
+
 /**
  *
  * @author davit
@@ -471,11 +850,266 @@ public class TelaDoacao extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaDoacao.class.getName());
 
+    // Acesso aos dados
+    private final DoacaoDao doacaoDao = new DoacaoDao();
+    private final ProdutoDao produtoDao = new ProdutoDao();
+
+    // Produtos da caixa de seleção, na mesma ordem
+    private List<Produto> produtos = new ArrayList<>();
+
+    // Lotes da doação que está sendo montada, na mesma ordem da tabela de itens
+    private final List<Lote> itens = new ArrayList<>();
+
+    // Doações exibidas na tabela da aba Listar, na mesma ordem das linhas
+    private final List<Doacao> doacoesListadas = new ArrayList<>();
+
     /**
      * Creates new form telaDoacao
      */
     public TelaDoacao() {
         initComponents();
+        configurarEventos();
+        limparFormulario();
+        carregarHistorico();
+    }
+
+    // ---------- Eventos ----------
+
+    private void configurarEventos() {
+        // Tabelas sem edição e com uma linha selecionada por vez
+        tabelaDoacoes.setDefaultEditor(Object.class, null);
+        tabelaDoacoes.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tabelaItensDoacao.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+
+        // Aba Doação
+        botaoBuscarCodigoDoacao.addActionListener(e -> buscarPorCodigo());
+        textoCodigoDoacao.addActionListener(e -> buscarPorCodigo()); // Enter no campo
+        botaoAdicionarItemDoacao.addActionListener(e -> adicionarItem());
+        botaoRemoverItemDoacao.addActionListener(e -> removerItem());
+        botaoSalvarDoacao.addActionListener(e -> salvar());
+        botaoLimparDoacao.addActionListener(e -> limparFormulario());
+        botaoVoltarCadastroDoacao.addActionListener(e -> dispose());
+
+        // Aba Listar
+        botaoDetalhesDoacao.addActionListener(e -> verDetalhes());
+        botaoVoltarListagemDoacao.addActionListener(e -> dispose());
+
+        botaoBuscarListaDoacao.addActionListener(e -> carregarHistorico());
+        textoBuscarDoacao.addActionListener(e -> carregarHistorico());
+
+        // Filtra a tabela enquanto o usuário digita no campo Buscar
+        textoBuscarDoacao.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                carregarHistorico();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                carregarHistorico();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                carregarHistorico();
+            }
+        });
+    }
+
+    // ---------- Aba Doação ----------
+
+    private void carregarProdutos() {
+        comboProdutoDoacao.removeAllItems();
+        try {
+            produtos = produtoDao.listar();
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+        for (Produto produto : produtos) {
+            comboProdutoDoacao.addItem(Formatos.produto(produto));
+        }
+    }
+
+    // Seleciona na caixa o produto do código informado (RF04)
+    private void buscarPorCodigo() {
+        String codigo = textoCodigoDoacao.getText().trim();
+
+        for (int posicao = 0; posicao < produtos.size(); posicao++) {
+            if (produtos.get(posicao).getCodigo().equalsIgnoreCase(codigo)) {
+                comboProdutoDoacao.setSelectedIndex(posicao);
+                textoQuantidadeDoacao.requestFocusInWindow();
+                return;
+            }
+        }
+        avisar("Nenhum produto cadastrado com esse código.");
+    }
+
+    private void adicionarItem() {
+        int posicao = comboProdutoDoacao.getSelectedIndex();
+        Lote lote;
+
+        if (posicao < 0) {
+            avisar("Cadastre um produto antes de registrar a doação.");
+            return;
+        }
+
+        try {
+            lote = new Lote(0,
+                    Formatos.lerData(textoValidadeDoacao.getText(), "data de validade"),
+                    Formatos.lerQuantidade(textoQuantidadeDoacao.getText()),
+                    produtos.get(posicao));
+            doacaoDao.validarItem(lote);
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+
+        itens.add(lote);
+        mostrarItens();
+        textoQuantidadeDoacao.setText("");
+        textoValidadeDoacao.setText("");
+        textoQuantidadeDoacao.requestFocusInWindow();
+    }
+
+    private void removerItem() {
+        int linha = tabelaItensDoacao.getSelectedRow();
+
+        if (linha < 0) {
+            avisar("Selecione um item na tabela.");
+            return;
+        }
+        itens.remove(tabelaItensDoacao.convertRowIndexToModel(linha));
+        mostrarItens();
+    }
+
+    private void mostrarItens() {
+        DefaultTableModel modelo = (DefaultTableModel) tabelaItensDoacao.getModel();
+
+        modelo.setRowCount(0);
+        for (Lote lote : itens) {
+            modelo.addRow(new Object[] {
+                lote.getProduto().getNome(),
+                Formatos.quantidade(lote.getQuantidadeInicial()),
+                Formatos.data(lote.getDataValidade())
+            });
+        }
+    }
+
+    private void salvar() {
+        Doacao doacao;
+
+        try {
+            doacao = new Doacao(0, Formatos.lerData(textoDataDoacao.getText(), "data da doação"));
+            for (Lote lote : itens) {
+                doacao.adicionarLote(lote);
+            }
+            doacaoDao.registrar(doacao);
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+
+        JOptionPane.showMessageDialog(this, "Doação " + doacao.getId() + " registrada com sucesso!");
+        limparFormulario();
+        carregarHistorico();
+    }
+
+    // Esvazia o formulário e sugere a data de hoje
+    private void limparFormulario() {
+        textoDataDoacao.setText(Formatos.data(LocalDate.now()));
+        textoCodigoDoacao.setText("");
+        textoQuantidadeDoacao.setText("");
+        textoValidadeDoacao.setText("");
+        itens.clear();
+        mostrarItens();
+        carregarProdutos();
+    }
+
+    // ---------- Aba Listar ----------
+
+    private void carregarHistorico() {
+        DefaultTableModel modelo = (DefaultTableModel) tabelaDoacoes.getModel();
+        String procurado = textoBuscarDoacao.getText().trim().toLowerCase();
+        List<Doacao> doacoes;
+        boolean achou;
+
+        modelo.setRowCount(0);
+        doacoesListadas.clear();
+        try {
+            doacoes = doacaoDao.listar();
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+
+        for (Doacao doacao : doacoes) {
+            if (procurado.matches("\\d+")) {
+                // Só números: é o código da doação, que precisa ser igual (a data não entra)
+                achou = String.valueOf(doacao.getId()).equals(procurado);
+            } else if (procurado.contains("/")) {
+                achou = Formatos.data(doacao.getDataRecebimento()).contains(procurado);
+            } else {
+                // Texto: nome do produto (campo vazio mostra tudo)
+                achou = procurado.isEmpty();
+                for (Lote lote : doacao.getLotes()) {
+                    if (lote.getProduto().getNome().toLowerCase().contains(procurado)) {
+                        achou = true;
+                    }
+                }
+            }
+            // O código do produto só vale inteiro, para um número curto não trazer tudo
+            for (Lote lote : doacao.getLotes()) {
+                if (lote.getProduto().getCodigo().equalsIgnoreCase(procurado)) {
+                    achou = true;
+                }
+            }
+            if (achou) {
+                doacoesListadas.add(doacao);
+                modelo.addRow(new Object[] {
+                    doacao.getId(),
+                    Formatos.data(doacao.getDataRecebimento()),
+                    doacao.getLotes().size()
+                });
+            }
+        }
+    }
+
+    private void verDetalhes() {
+        int linha = tabelaDoacoes.getSelectedRow();
+        Doacao doacao;
+        String texto;
+
+        if (linha < 0) {
+            avisar("Selecione uma doação na tabela.");
+            return;
+        }
+
+        doacao = doacoesListadas.get(tabelaDoacoes.convertRowIndexToModel(linha));
+        texto = "Doação " + doacao.getId() + " - " + Formatos.data(doacao.getDataRecebimento()) + "\n";
+        for (Lote lote : doacao.getLotes()) {
+            texto += "\nLote " + lote.getId() + ": " + lote.getProduto().getNome()
+                    + " | quantidade " + Formatos.quantidade(lote.getQuantidadeInicial())
+                    + " | validade " + Formatos.data(lote.getDataValidade())
+                    + " | saldo " + Formatos.quantidade(lote.getSaldoAtual());
+        }
+        JOptionPane.showMessageDialog(this, texto, "Detalhes", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    // ---------- Mensagens ----------
+
+    private void avisar(String mensagem) {
+        JOptionPane.showMessageDialog(this, mensagem, "Atenção", JOptionPane.WARNING_MESSAGE);
+    }
+
+    private void tratarErro(RuntimeException e) {
+        if (e instanceof UncheckedIOException) {
+            JOptionPane.showMessageDialog(this,
+                    "Não foi possível acessar os arquivos de dados.\n" + e.getMessage(),
+                    "Erro", JOptionPane.ERROR_MESSAGE);
+        } else {
+            avisar(e.getMessage());
+        }
     }
 
     /**
@@ -489,10 +1123,11 @@ public class TelaDoacao extends javax.swing.JFrame {
 
         abasDoacao = new javax.swing.JTabbedPane();
         jPanel1 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
-        textoDoador = new javax.swing.JTextField();
         jLabel2 = new javax.swing.JLabel();
         textoDataDoacao = new javax.swing.JFormattedTextField();
+        jLabel7 = new javax.swing.JLabel();
+        textoCodigoDoacao = new javax.swing.JTextField();
+        botaoBuscarCodigoDoacao = new javax.swing.JButton();
         jLabel3 = new javax.swing.JLabel();
         comboProdutoDoacao = new javax.swing.JComboBox<>();
         jLabel4 = new javax.swing.JLabel();
@@ -509,16 +1144,13 @@ public class TelaDoacao extends javax.swing.JFrame {
         jPanel2 = new javax.swing.JPanel();
         jLabel6 = new javax.swing.JLabel();
         textoBuscarDoacao = new javax.swing.JTextField();
+        botaoBuscarListaDoacao = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         tabelaDoacoes = new javax.swing.JTable();
         botaoDetalhesDoacao = new javax.swing.JButton();
         botaoVoltarListagemDoacao = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-
-        jLabel1.setText("Doador:");
-
-        textoDoador.setBackground(new java.awt.Color(204, 204, 204));
 
         jLabel2.setText("Data:");
 
@@ -527,6 +1159,10 @@ public class TelaDoacao extends javax.swing.JFrame {
         } catch (java.text.ParseException ex) {
             ex.printStackTrace();
         }
+
+        jLabel7.setText("Código:");
+
+        botaoBuscarCodigoDoacao.setText("Buscar");
 
         jLabel3.setText("Produto:");
 
@@ -586,19 +1222,20 @@ public class TelaDoacao extends javax.swing.JFrame {
                         .addGap(18, 18, 18)
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(botaoAdicionarItemDoacao)
-                            .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                .addGroup(jPanel1Layout.createSequentialGroup()
-                                    .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                    .addComponent(textoDataDoacao))
-                                .addGroup(jPanel1Layout.createSequentialGroup()
-                                    .addComponent(jLabel1)
-                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                    .addComponent(textoDoador, javax.swing.GroupLayout.PREFERRED_SIZE, 91, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(textoDataDoacao, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 53, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(textoCodigoDoacao, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(botaoBuscarCodigoDoacao))
                             .addGroup(jPanel1Layout.createSequentialGroup()
                                 .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 53, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(comboProdutoDoacao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addComponent(comboProdutoDoacao, javax.swing.GroupLayout.PREFERRED_SIZE, 340, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addGroup(jPanel1Layout.createSequentialGroup()
                                 .addComponent(jLabel4)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -624,13 +1261,14 @@ public class TelaDoacao extends javax.swing.JFrame {
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(24, 24, 24)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel1)
-                    .addComponent(textoDoador, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel2)
                     .addComponent(textoDataDoacao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel7)
+                    .addComponent(textoCodigoDoacao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(botaoBuscarCodigoDoacao))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel3)
                     .addComponent(comboProdutoDoacao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -653,7 +1291,7 @@ public class TelaDoacao extends javax.swing.JFrame {
                     .addComponent(botaoSalvarDoacao)
                     .addComponent(botaoLimparDoacao)
                     .addComponent(botaoVoltarCadastroDoacao))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(9, Short.MAX_VALUE))
         );
 
         abasDoacao.addTab("Doação\n", jPanel1);
@@ -662,15 +1300,17 @@ public class TelaDoacao extends javax.swing.JFrame {
 
         textoBuscarDoacao.setBackground(new java.awt.Color(204, 204, 204));
 
+        botaoBuscarListaDoacao.setText("Buscar");
+
         tabelaDoacoes.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null}
             },
             new String [] {
-                "Código", "Doador", "Data", "Total de Itens"
+                "Código", "Data", "Total de Itens"
             }
         ));
         jScrollPane1.setViewportView(tabelaDoacoes);
@@ -689,6 +1329,8 @@ public class TelaDoacao extends javax.swing.JFrame {
                 .addComponent(jLabel6)
                 .addGap(18, 18, 18)
                 .addComponent(textoBuscarDoacao, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(botaoBuscarListaDoacao)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addGap(35, 35, 35)
@@ -703,7 +1345,8 @@ public class TelaDoacao extends javax.swing.JFrame {
                 .addGap(19, 19, 19)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel6)
-                    .addComponent(textoBuscarDoacao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(textoBuscarDoacao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(botaoBuscarListaDoacao))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 176, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -757,6 +1400,8 @@ public class TelaDoacao extends javax.swing.JFrame {
     // Variables declaration - do not modify                     
     private javax.swing.JTabbedPane abasDoacao;
     private javax.swing.JButton botaoAdicionarItemDoacao;
+    private javax.swing.JButton botaoBuscarCodigoDoacao;
+    private javax.swing.JButton botaoBuscarListaDoacao;
     private javax.swing.JButton botaoDetalhesDoacao;
     private javax.swing.JButton botaoLimparDoacao;
     private javax.swing.JButton botaoRemoverItemDoacao;
@@ -764,12 +1409,12 @@ public class TelaDoacao extends javax.swing.JFrame {
     private javax.swing.JButton botaoVoltarCadastroDoacao;
     private javax.swing.JButton botaoVoltarListagemDoacao;
     private javax.swing.JComboBox<String> comboProdutoDoacao;
-    private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane1;
@@ -777,14 +1422,2557 @@ public class TelaDoacao extends javax.swing.JFrame {
     private javax.swing.JTable tabelaDoacoes;
     private javax.swing.JTable tabelaItensDoacao;
     private javax.swing.JTextField textoBuscarDoacao;
+    private javax.swing.JTextField textoCodigoDoacao;
     private javax.swing.JFormattedTextField textoDataDoacao;
-    private javax.swing.JTextField textoDoador;
     private javax.swing.JTextField textoQuantidadeDoacao;
     private javax.swing.JFormattedTextField textoValidadeDoacao;
     // End of variables declaration                   
 }
 
 ```
+
+
+
+## Tela Distribuição
+
+
+```java
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ */
+package visao;
+
+import dao.DistribuicaoDao;
+import dao.LoteDao;
+import dao.ProdutoDao;
+import java.io.UncheckedIOException;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.table.DefaultTableModel;
+import models.Distribuicao;
+import models.ItemDistribuicao;
+import models.Lote;
+import models.Produto;
+
+/**
+ *
+ * @author davit
+ */
+public class TelaDistribuicao extends javax.swing.JFrame {
+    
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaDistribuicao.class.getName());
+
+    // Acesso aos dados
+    private final DistribuicaoDao distribuicaoDao = new DistribuicaoDao();
+    private final LoteDao loteDao = new LoteDao();
+    private final ProdutoDao produtoDao = new ProdutoDao();
+
+    // Produtos da caixa de seleção, na mesma ordem
+    private List<Produto> produtos = new ArrayList<>();
+
+    // Itens da distribuição que está sendo montada, na mesma ordem da tabela de itens
+    private final List<ItemDistribuicao> itens = new ArrayList<>();
+
+    // Distribuições exibidas na tabela da aba Listar, na mesma ordem das linhas
+    private final List<Distribuicao> distribuicoesListadas = new ArrayList<>();
+
+    /**
+     * Creates new form telaDistribuicao
+     */
+    public TelaDistribuicao() {
+        initComponents();
+        configurarEventos();
+        limparFormulario();
+        carregarHistorico();
+    }
+
+    // ---------- Eventos ----------
+
+    private void configurarEventos() {
+        // Aba Distribuição
+        botaoBuscarCodigoDistribuicao.addActionListener(e -> buscarPorCodigo());
+        textoCodigoDistribuicao.addActionListener(e -> buscarPorCodigo()); // Enter no campo
+        comboProdutoDistribuicao.addActionListener(e -> sugerirLote());
+        botaoAdicionarItemDistribuicao.addActionListener(e -> adicionarItem());
+        botaoRemoverItemDistribuicao.addActionListener(e -> removerItem());
+        botaoSalvarDistribuicao.addActionListener(e -> salvar());
+        botaoLimparDistribuicao.addActionListener(e -> limparFormulario());
+        botaoVoltarCadastroDistribuicao.addActionListener(e -> dispose());
+
+        // Aba Listar
+        botaoDetalhesDistribuicao.addActionListener(e -> verDetalhes());
+        botaoExcluirDistribuicao.addActionListener(e -> excluir());
+        botaoVoltarListagemDistribuicao.addActionListener(e -> dispose());
+
+        botaoBuscarListaDistribuicao.addActionListener(e -> carregarHistorico());
+        textoBuscarDistribuicao.addActionListener(e -> carregarHistorico());
+
+        // Filtra a tabela enquanto o usuário digita no campo Buscar
+        textoBuscarDistribuicao.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                carregarHistorico();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                carregarHistorico();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                carregarHistorico();
+            }
+        });
+    }
+
+    // ---------- Aba Distribuição ----------
+
+    private void carregarProdutos() {
+        comboProdutoDistribuicao.removeAllItems();
+        try {
+            produtos = produtoDao.listar();
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+        for (Produto produto : produtos) {
+            comboProdutoDistribuicao.addItem(Formatos.produto(produto));
+        }
+    }
+
+    // Seleciona na caixa o produto do código informado (RF04)
+    private void buscarPorCodigo() {
+        String codigo = textoCodigoDistribuicao.getText().trim();
+
+        for (int posicao = 0; posicao < produtos.size(); posicao++) {
+            if (produtos.get(posicao).getCodigo().equalsIgnoreCase(codigo)) {
+                comboProdutoDistribuicao.setSelectedIndex(posicao);
+                textoQuantidadeDistribuicao.requestFocusInWindow();
+                return;
+            }
+        }
+        avisar("Nenhum produto cadastrado com esse código.");
+    }
+
+    // Mostra o lote que sai a seguir pela regra FEFO, descontando o que já está na tabela
+    private void sugerirLote() {
+        int posicao = comboProdutoDistribuicao.getSelectedIndex();
+        String sugestao = "";
+        BigDecimal sobra;
+
+        textoLoteSugerido.setToolTipText(null);
+        // Enquanto a caixa é recarregada, ainda não há produto para mostrar
+        if (posicao < 0 || posicao >= produtos.size()) {
+            textoLoteSugerido.setText("");
+            return;
+        }
+
+        try {
+            sugestao = "Sem saldo disponível";
+            for (Lote lote : loteDao.listarDisponiveisPorProduto(produtos.get(posicao).getId())) {
+                sobra = lote.getSaldoAtual().subtract(quantidadeDoLote(lote.getId()));
+                if (sobra.signum() > 0) {
+                    sugestao = "Lote " + lote.getId() + " - " + Formatos.data(lote.getDataValidade());
+                    textoLoteSugerido.setToolTipText(sugestao + " | saldo " + Formatos.quantidade(sobra));
+                    break;
+                }
+            }
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+        }
+        textoLoteSugerido.setText(sugestao);
+    }
+
+    private BigDecimal quantidadeDoLote(int idLote) {
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (ItemDistribuicao item : itens) {
+            if (item.getLote().getId() == idLote) {
+                total = total.add(item.getQuantidade());
+            }
+        }
+        return total;
+    }
+
+    private void adicionarItem() {
+        int posicao = comboProdutoDistribuicao.getSelectedIndex();
+        List<ItemDistribuicao> novos;
+        BigDecimal quantidade;
+        BigDecimal total;
+        int idProduto;
+
+        if (posicao < 0) {
+            avisar("Cadastre um produto antes de registrar a distribuição.");
+            return;
+        }
+        idProduto = produtos.get(posicao).getId();
+
+        try {
+            quantidade = Formatos.lerQuantidade(textoQuantidadeDistribuicao.getText());
+            if (quantidade.signum() == 0) {
+                throw new IllegalArgumentException("A quantidade deve ser maior que zero.");
+            }
+
+            // Se o produto já está na tabela, soma as quantidades e refaz a divisão entre os lotes
+            total = quantidade;
+            for (ItemDistribuicao item : itens) {
+                if (item.getLote().getProduto().getId() == idProduto) {
+                    total = total.add(item.getQuantidade());
+                }
+            }
+            novos = distribuicaoDao.montarItensFefo(idProduto, total);
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+
+        itens.removeIf(item -> item.getLote().getProduto().getId() == idProduto);
+        itens.addAll(novos);
+        mostrarItens();
+        sugerirLote();
+        textoQuantidadeDistribuicao.setText("");
+        textoQuantidadeDistribuicao.requestFocusInWindow();
+    }
+
+    // Remove o produto inteiro, para nunca sobrar um lote novo sem o mais antigo (FEFO)
+    private void removerItem() {
+        int linha = tabelaItensDistribuicao.getSelectedRow();
+        int idProduto;
+        int resposta;
+        long linhasDoProduto;
+
+        if (linha < 0) {
+            avisar("Selecione um item na tabela.");
+            return;
+        }
+        idProduto = itens.get(tabelaItensDistribuicao.convertRowIndexToModel(linha))
+                .getLote().getProduto().getId();
+        linhasDoProduto = itens.stream()
+                .filter(item -> item.getLote().getProduto().getId() == idProduto)
+                .count();
+
+        if (linhasDoProduto > 1) {
+            resposta = JOptionPane.showConfirmDialog(this,
+                    "Este produto foi dividido em " + linhasDoProduto + " lotes.\n"
+                    + "Todas as linhas dele serão removidas. Deseja continuar?",
+                    "Confirmar", JOptionPane.YES_NO_OPTION);
+            if (resposta != JOptionPane.YES_OPTION) {
+                return;
+            }
+        }
+
+        itens.removeIf(item -> item.getLote().getProduto().getId() == idProduto);
+        mostrarItens();
+        sugerirLote();
+    }
+
+    private void mostrarItens() {
+        DefaultTableModel modelo = (DefaultTableModel) tabelaItensDistribuicao.getModel();
+
+        modelo.setRowCount(0);
+        for (ItemDistribuicao item : itens) {
+            modelo.addRow(new Object[] {
+                item.getLote().getId(),
+                item.getLote().getProduto().getNome(),
+                Formatos.quantidade(item.getQuantidade()),
+                Formatos.data(item.getLote().getDataValidade())
+            });
+        }
+    }
+
+    private void salvar() {
+        Distribuicao distribuicao;
+
+        try {
+            distribuicao = new Distribuicao(0,
+                    Formatos.lerData(textoDataDistribuicao.getText(), "data da distribuição"));
+            for (ItemDistribuicao item : itens) {
+                distribuicao.adicionarItem(item);
+            }
+            distribuicaoDao.registrar(distribuicao);
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+
+        JOptionPane.showMessageDialog(this,
+                "Distribuição " + distribuicao.getId() + " registrada com sucesso!");
+        limparFormulario();
+        carregarHistorico();
+    }
+
+    // Esvazia o formulário e sugere a data de hoje
+    private void limparFormulario() {
+        textoDataDistribuicao.setText(Formatos.data(LocalDate.now()));
+        textoCodigoDistribuicao.setText("");
+        textoQuantidadeDistribuicao.setText("");
+        itens.clear();
+        mostrarItens();
+        carregarProdutos();
+        sugerirLote();
+    }
+
+    // ---------- Aba Listar ----------
+
+    private void carregarHistorico() {
+        DefaultTableModel modelo = (DefaultTableModel) tabelaDistribuicoes.getModel();
+        String procurado = textoBuscarDistribuicao.getText().trim().toLowerCase();
+        List<Distribuicao> distribuicoes;
+        boolean achou;
+
+        modelo.setRowCount(0);
+        distribuicoesListadas.clear();
+        try {
+            distribuicoes = distribuicaoDao.listar();
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+
+        for (Distribuicao distribuicao : distribuicoes) {
+            if (procurado.matches("\\d+")) {
+                // Só números: é o código da distribuição, que precisa ser igual (a data não entra)
+                achou = String.valueOf(distribuicao.getId()).equals(procurado);
+            } else if (procurado.contains("/")) {
+                achou = Formatos.data(distribuicao.getDataDistribuicao()).contains(procurado);
+            } else {
+                // Texto: nome do produto (campo vazio mostra tudo)
+                achou = procurado.isEmpty();
+                for (ItemDistribuicao item : distribuicao.getItens()) {
+                    if (item.getLote().getProduto().getNome().toLowerCase().contains(procurado)) {
+                        achou = true;
+                    }
+                }
+            }
+            // O código do produto só vale inteiro, para um número curto não trazer tudo
+            for (ItemDistribuicao item : distribuicao.getItens()) {
+                if (item.getLote().getProduto().getCodigo().equalsIgnoreCase(procurado)) {
+                    achou = true;
+                }
+            }
+            if (achou) {
+                distribuicoesListadas.add(distribuicao);
+                modelo.addRow(new Object[] {
+                    distribuicao.getId(),
+                    Formatos.data(distribuicao.getDataDistribuicao()),
+                    distribuicao.getItens().size()
+                });
+            }
+        }
+    }
+
+    private void verDetalhes() {
+        int linha = tabelaDistribuicoes.getSelectedRow();
+        Distribuicao distribuicao;
+        String texto;
+
+        if (linha < 0) {
+            avisar("Selecione uma distribuição na tabela.");
+            return;
+        }
+
+        distribuicao = distribuicoesListadas.get(tabelaDistribuicoes.convertRowIndexToModel(linha));
+        texto = "Distribuição " + distribuicao.getId() + " - "
+                + Formatos.data(distribuicao.getDataDistribuicao()) + "\n";
+        for (ItemDistribuicao item : distribuicao.getItens()) {
+            texto += "\nLote " + item.getLote().getId() + ": " + item.getLote().getProduto().getNome()
+                    + " | quantidade " + Formatos.quantidade(item.getQuantidade())
+                    + " | validade " + Formatos.data(item.getLote().getDataValidade());
+        }
+        JOptionPane.showMessageDialog(this, texto, "Detalhes", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void excluir() {
+        int linha = tabelaDistribuicoes.getSelectedRow();
+        Distribuicao distribuicao;
+        int resposta;
+
+        if (linha < 0) {
+            avisar("Selecione uma distribuição na tabela.");
+            return;
+        }
+        // Os itens em montagem foram divididos entre os lotes com os saldos de agora
+        if (!itens.isEmpty()) {
+            avisar("Salve ou limpe a distribuição que está sendo montada antes de excluir outra.");
+            return;
+        }
+
+        distribuicao = distribuicoesListadas.get(tabelaDistribuicoes.convertRowIndexToModel(linha));
+        resposta = JOptionPane.showConfirmDialog(this,
+                "Deseja excluir a distribuição " + distribuicao.getId() + "?\n"
+                + "As quantidades voltam para o estoque.",
+                "Confirmar exclusão", JOptionPane.YES_NO_OPTION);
+        if (resposta != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            distribuicaoDao.excluir(distribuicao.getId());
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+        carregarHistorico();
+        sugerirLote();
+    }
+
+    // ---------- Mensagens ----------
+
+    private void avisar(String mensagem) {
+        JOptionPane.showMessageDialog(this, mensagem, "Atenção", JOptionPane.WARNING_MESSAGE);
+    }
+
+    private void tratarErro(RuntimeException e) {
+        if (e instanceof UncheckedIOException) {
+            JOptionPane.showMessageDialog(this,
+                    "Não foi possível acessar os arquivos de dados.\n" + e.getMessage(),
+                    "Erro", JOptionPane.ERROR_MESSAGE);
+        } else {
+            avisar(e.getMessage());
+        }
+    }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">                          
+    private void initComponents() {
+
+        abasDistribuicao = new javax.swing.JTabbedPane();
+        jPanel1 = new javax.swing.JPanel();
+        jLabel2 = new javax.swing.JLabel();
+        textoDataDistribuicao = new javax.swing.JFormattedTextField();
+        jLabel7 = new javax.swing.JLabel();
+        textoCodigoDistribuicao = new javax.swing.JTextField();
+        botaoBuscarCodigoDistribuicao = new javax.swing.JButton();
+        jLabel3 = new javax.swing.JLabel();
+        comboProdutoDistribuicao = new javax.swing.JComboBox<>();
+        jLabel4 = new javax.swing.JLabel();
+        textoQuantidadeDistribuicao = new javax.swing.JTextField();
+        jLabel5 = new javax.swing.JLabel();
+        textoLoteSugerido = new javax.swing.JTextField();
+        botaoAdicionarItemDistribuicao = new javax.swing.JButton();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        tabelaItensDistribuicao = new javax.swing.JTable();
+        botaoRemoverItemDistribuicao = new javax.swing.JButton();
+        botaoSalvarDistribuicao = new javax.swing.JButton();
+        botaoLimparDistribuicao = new javax.swing.JButton();
+        botaoVoltarCadastroDistribuicao = new javax.swing.JButton();
+        jPanel2 = new javax.swing.JPanel();
+        jLabel6 = new javax.swing.JLabel();
+        textoBuscarDistribuicao = new javax.swing.JTextField();
+        botaoBuscarListaDistribuicao = new javax.swing.JButton();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tabelaDistribuicoes = new javax.swing.JTable();
+        botaoDetalhesDistribuicao = new javax.swing.JButton();
+        botaoExcluirDistribuicao = new javax.swing.JButton();
+        botaoVoltarListagemDistribuicao = new javax.swing.JButton();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        jLabel2.setText("Data:");
+
+        try {
+            textoDataDistribuicao.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.MaskFormatter("##/##/####")));
+        } catch (java.text.ParseException ex) {
+            ex.printStackTrace();
+        }
+
+        jLabel7.setText("Código:");
+
+        botaoBuscarCodigoDistribuicao.setText("Buscar");
+
+        jLabel3.setText("Produto:");
+
+        comboProdutoDistribuicao.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+
+        jLabel4.setText("Quantidade:");
+
+        textoQuantidadeDistribuicao.setBackground(new java.awt.Color(204, 204, 204));
+
+        jLabel5.setText("Lote (FEFO):");
+
+        textoLoteSugerido.setBackground(new java.awt.Color(204, 204, 204));
+        textoLoteSugerido.setEditable(false);
+
+        botaoAdicionarItemDistribuicao.setText("Adicionar Item");
+
+        tabelaItensDistribuicao.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Lote", "Produto", "Quantidade", "Validade"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tabelaItensDistribuicao.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        jScrollPane2.setViewportView(tabelaItensDistribuicao);
+
+        botaoRemoverItemDistribuicao.setText("Remover Item");
+
+        botaoSalvarDistribuicao.setText("Salvar Distribuição");
+
+        botaoLimparDistribuicao.setText("Limpar");
+
+        botaoVoltarCadastroDistribuicao.setText("Voltar");
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGap(18, 18, 18)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel2)
+                                    .addComponent(jLabel7)
+                                    .addComponent(jLabel3)
+                                    .addComponent(jLabel4)
+                                    .addComponent(jLabel5))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(textoDataDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addGroup(jPanel1Layout.createSequentialGroup()
+                                        .addComponent(textoCodigoDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                        .addComponent(botaoBuscarCodigoDistribuicao))
+                                    .addComponent(comboProdutoDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, 340, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(textoQuantidadeDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(textoLoteSugerido, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                            .addComponent(botaoAdicionarItemDistribuicao)))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(botaoRemoverItemDistribuicao))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(botaoSalvarDistribuicao)
+                        .addGap(18, 18, 18)
+                        .addComponent(botaoLimparDistribuicao)
+                        .addGap(18, 18, 18)
+                        .addComponent(botaoVoltarCadastroDistribuicao)))
+                .addContainerGap(107, Short.MAX_VALUE))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(24, 24, 24)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel2)
+                    .addComponent(textoDataDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel7)
+                    .addComponent(textoCodigoDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(botaoBuscarCodigoDistribuicao))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel3)
+                    .addComponent(comboProdutoDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel4)
+                    .addComponent(textoQuantidadeDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel5)
+                    .addComponent(textoLoteSugerido, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(botaoAdicionarItemDistribuicao)
+                .addGap(18, 18, 18)
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 149, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(botaoRemoverItemDistribuicao)
+                .addGap(18, 18, 18)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(botaoSalvarDistribuicao)
+                    .addComponent(botaoLimparDistribuicao)
+                    .addComponent(botaoVoltarCadastroDistribuicao))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+
+        abasDistribuicao.addTab("Distribuição", jPanel1);
+
+        jLabel6.setText("Buscar:");
+
+        textoBuscarDistribuicao.setBackground(new java.awt.Color(204, 204, 204));
+
+        botaoBuscarListaDistribuicao.setText("Buscar");
+
+        tabelaDistribuicoes.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null}
+            },
+            new String [] {
+                "Código", "Data", "Total de Itens"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tabelaDistribuicoes.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        jScrollPane1.setViewportView(tabelaDistribuicoes);
+
+        botaoDetalhesDistribuicao.setText("Ver detalhes");
+
+        botaoExcluirDistribuicao.setText("Excluir");
+
+        botaoVoltarListagemDistribuicao.setText("Voltar");
+
+        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
+        jPanel2.setLayout(jPanel2Layout);
+        jPanel2Layout.setHorizontalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addGap(77, 77, 77)
+                .addComponent(jLabel6)
+                .addGap(18, 18, 18)
+                .addComponent(textoBuscarDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(botaoBuscarListaDistribuicao)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addGap(35, 35, 35)
+                .addComponent(botaoDetalhesDistribuicao)
+                .addGap(18, 18, 18)
+                .addComponent(botaoExcluirDistribuicao)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 40, Short.MAX_VALUE)
+                .addComponent(botaoVoltarListagemDistribuicao)
+                .addGap(86, 86, 86))
+        );
+        jPanel2Layout.setVerticalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addGap(19, 19, 19)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel6)
+                    .addComponent(textoBuscarDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(botaoBuscarListaDistribuicao))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 176, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(botaoDetalhesDistribuicao)
+                    .addComponent(botaoExcluirDistribuicao)
+                    .addComponent(botaoVoltarListagemDistribuicao))
+                .addContainerGap(226, Short.MAX_VALUE))
+        );
+
+        abasDistribuicao.addTab("Listar", jPanel2);
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(abasDistribuicao)
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(abasDistribuicao)
+        );
+
+        pack();
+    }// </editor-fold>                        
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         */
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            logger.log(java.util.logging.Level.SEVERE, null, ex);
+        }
+        //</editor-fold>
+
+        /* Create and display the form */
+        java.awt.EventQueue.invokeLater(() -> new TelaDistribuicao().setVisible(true));
+    }
+
+    // Variables declaration - do not modify                     
+    private javax.swing.JTabbedPane abasDistribuicao;
+    private javax.swing.JButton botaoAdicionarItemDistribuicao;
+    private javax.swing.JButton botaoBuscarCodigoDistribuicao;
+    private javax.swing.JButton botaoBuscarListaDistribuicao;
+    private javax.swing.JButton botaoDetalhesDistribuicao;
+    private javax.swing.JButton botaoExcluirDistribuicao;
+    private javax.swing.JButton botaoLimparDistribuicao;
+    private javax.swing.JButton botaoRemoverItemDistribuicao;
+    private javax.swing.JButton botaoSalvarDistribuicao;
+    private javax.swing.JButton botaoVoltarCadastroDistribuicao;
+    private javax.swing.JButton botaoVoltarListagemDistribuicao;
+    private javax.swing.JComboBox<String> comboProdutoDistribuicao;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JTable tabelaDistribuicoes;
+    private javax.swing.JTable tabelaItensDistribuicao;
+    private javax.swing.JTextField textoBuscarDistribuicao;
+    private javax.swing.JTextField textoCodigoDistribuicao;
+    private javax.swing.JFormattedTextField textoDataDistribuicao;
+    private javax.swing.JTextField textoLoteSugerido;
+    private javax.swing.JTextField textoQuantidadeDistribuicao;
+    // End of variables declaration                   
+}
+
+```
+
+
+## Tela Descarte
+
+
+```java
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ */
+package visao;
+
+import dao.DescarteDao;
+import dao.LoteDao;
+import java.io.UncheckedIOException;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.ListSelectionModel;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.table.DefaultTableModel;
+import models.Descarte;
+import models.ItemDescarte;
+import models.Lote; 
+
+/**
+ *
+ * @author davit
+ */
+public class TelaDescarte extends javax.swing.JFrame {
+    
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaDescarte.class.getName());
+
+     // Acesso aos dados
+    private final DescarteDao descarteDao = new DescarteDao();
+    private final LoteDao loteDao = new LoteDao();
+ 
+    // Lotes da caixa de seleção, na mesma ordem
+    private List<Lote> lotes = new ArrayList<>();
+ 
+    // Itens do descarte que está sendo montado, na mesma ordem da tabela de itens
+    private final List<ItemDescarte> itens = new ArrayList<>();
+ 
+    // Descartes exibidos na tabela da aba Listar, na mesma ordem das linhas
+    private final List<Descarte> descartesListados = new ArrayList<>();
+ 
+    // Motivo em uso. A caixa de lotes depende dele: vencidos para "Vencido", os demais para "Impróprio..."
+    private String motivoAtual;
+    private boolean ignorarTrocaDeMotivo = false;
+ 
+    /**
+     * Creates new form telaDescarte
+     */
+    public TelaDescarte() {
+        initComponents();
+        configurarEventos();
+        limparFormulario();
+        carregarHistorico();
+    }
+ 
+    // ---------- Eventos ----------
+ 
+    private void configurarEventos() {
+        // Tabelas sem edição e com uma linha selecionada por vez
+        tabelaItensDescarte.setDefaultEditor(Object.class, null);
+        tabelaItensDescarte.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tabelaDescartes.setDefaultEditor(Object.class, null);
+        tabelaDescartes.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+ 
+        // Aba Descarte
+        comboMotivoDescarte.addActionListener(e -> trocarMotivo());
+        botaoAdicionarItemDescarte.addActionListener(e -> adicionarItem());
+        botaoRemoverItemDescarte.addActionListener(e -> removerItem());
+        botaoSalvarDescarte.addActionListener(e -> salvar());
+        botaoLimparDescarte.addActionListener(e -> limparFormulario());
+        botaoVoltarCadastroDescarte.addActionListener(e -> dispose());
+ 
+        // Aba Listar
+        botaoDetalhesDescarte.addActionListener(e -> verDetalhes());
+        botaoVoltarListagemDescarte.addActionListener(e -> dispose());
+ 
+        botaoBuscarDescarte.addActionListener(e -> carregarHistorico());
+        textoBuscarDescarte.addActionListener(e -> carregarHistorico());
+
+        // Filtra a tabela enquanto o usuário digita no campo Buscar
+        textoBuscarDescarte.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                carregarHistorico();
+            }
+ 
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                carregarHistorico();
+            }
+ 
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                carregarHistorico();
+            }
+        });
+    }
+ 
+    // ---------- Aba Descarte ----------
+ 
+    // Trocar o motivo muda os lotes possíveis, então os itens já adicionados deixam de valer (RN10)
+    private void trocarMotivo() {
+        String novo = (String) comboMotivoDescarte.getSelectedItem();
+ 
+        if (ignorarTrocaDeMotivo || novo == null || novo.equals(motivoAtual)) {
+            return;
+        }
+ 
+        if (!itens.isEmpty()) {
+            int resposta = JOptionPane.showConfirmDialog(this,
+                    "Trocar o motivo remove os itens já adicionados.\nDeseja continuar?",
+                    "Confirmar", JOptionPane.YES_NO_OPTION);
+            if (resposta != JOptionPane.YES_OPTION) {
+                ignorarTrocaDeMotivo = true;
+                comboMotivoDescarte.setSelectedItem(motivoAtual);
+                ignorarTrocaDeMotivo = false;
+                return;
+            }
+            itens.clear();
+            mostrarItens();
+        }
+ 
+        motivoAtual = novo;
+        carregarLotes();
+    }
+ 
+    // Lotes que podem ser descartados com o motivo escolhido, descontando o que já está na tabela
+    private void carregarLotes() {
+        List<Lote> candidatos = new ArrayList<>();
+        BigDecimal sobra;
+ 
+        comboLoteDescarte.removeAllItems();
+        lotes = new ArrayList<>();
+ 
+        try {
+            if (DescarteDao.MOTIVO_VENCIDO.equals(motivoAtual)) {
+                candidatos = loteDao.listarVencidos();
+            } else {
+                for (Lote lote : loteDao.listarComSaldo()) {
+                    if (!lote.estaVencido()) {
+                        candidatos.add(lote);
+                    }
+                }
+            }
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+ 
+        for (Lote lote : candidatos) {
+            sobra = lote.getSaldoAtual().subtract(quantidadeDoLote(lote.getId()));
+            if (sobra.signum() > 0) {
+                lotes.add(lote);
+                comboLoteDescarte.addItem("Lote " + lote.getId() + " - " + Formatos.produto(lote.getProduto())
+                        + " | validade " + Formatos.data(lote.getDataValidade())
+                        + " | saldo " + Formatos.quantidade(sobra));
+            }
+        }
+    }
+ 
+    private BigDecimal quantidadeDoLote(int idLote) {
+        BigDecimal total = BigDecimal.ZERO;
+ 
+        for (ItemDescarte item : itens) {
+            if (item.getLote().getId() == idLote) {
+                total = total.add(item.getQuantidade());
+            }
+        }
+        return total;
+    }
+ 
+    private void adicionarItem() {
+        int posicao = comboLoteDescarte.getSelectedIndex();
+        Lote lote;
+        BigDecimal quantidade;
+        BigDecimal jaAdicionado;
+        BigDecimal total;
+ 
+        if (posicao < 0) {
+            avisar("Não há lotes disponíveis para este motivo.");
+            return;
+        }
+        lote = lotes.get(posicao);
+ 
+        try {
+            quantidade = Formatos.lerQuantidade(textoQuantidadeDescarte.getText());
+            descarteDao.validarItem(lote, motivoAtual, quantidade);
+ 
+            // Se o lote já está na tabela, soma as quantidades em uma linha só
+            jaAdicionado = quantidadeDoLote(lote.getId());
+            total = quantidade.add(jaAdicionado);
+            if (total.compareTo(lote.getSaldoAtual()) > 0) {
+                throw new IllegalStateException("Saldo insuficiente no lote " + lote.getId()
+                        + ". Ainda é possível descartar "
+                        + Formatos.quantidade(lote.getSaldoAtual().subtract(jaAdicionado))
+                        + " " + lote.getProduto().getUnidadeMedida() + ".");
+            }
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+ 
+        itens.removeIf(item -> item.getLote().getId() == lote.getId());
+        itens.add(new ItemDescarte(0, total, lote));
+        mostrarItens();
+        carregarLotes();
+        textoQuantidadeDescarte.setText("");
+        textoQuantidadeDescarte.requestFocusInWindow();
+    }
+ 
+    private void removerItem() {
+        int linha = tabelaItensDescarte.getSelectedRow();
+ 
+        if (linha < 0) {
+            avisar("Selecione um item na tabela.");
+            return;
+        }
+        itens.remove(tabelaItensDescarte.convertRowIndexToModel(linha));
+        mostrarItens();
+        carregarLotes();
+    }
+ 
+    private void mostrarItens() {
+        DefaultTableModel modelo = (DefaultTableModel) tabelaItensDescarte.getModel();
+ 
+        modelo.setRowCount(0);
+        for (ItemDescarte item : itens) {
+            modelo.addRow(new Object[] {
+                item.getLote().getId(),
+                Formatos.produto(item.getLote().getProduto()),
+                Formatos.quantidade(item.getQuantidade()),
+                Formatos.data(item.getLote().getDataValidade())
+            });
+        }
+    }
+ 
+    private void salvar() {
+        Descarte descarte;
+ 
+        try {
+            descarte = new Descarte(0,
+                    Formatos.lerData(textoDataDescarte.getText(), "data do descarte"), motivoAtual);
+            for (ItemDescarte item : itens) {
+                descarte.adicionarItem(item);
+            }
+            descarteDao.registrar(descarte);
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+ 
+        JOptionPane.showMessageDialog(this, "Descarte " + descarte.getId() + " registrado com sucesso!");
+        limparFormulario();
+        carregarHistorico();
+    }
+ 
+    // Esvazia o formulário, volta ao primeiro motivo e sugere a data de hoje
+    private void limparFormulario() {
+        textoDataDescarte.setText(Formatos.data(LocalDate.now()));
+        textoQuantidadeDescarte.setText("");
+        itens.clear();
+        mostrarItens();
+ 
+        ignorarTrocaDeMotivo = true;
+        comboMotivoDescarte.setSelectedIndex(0);
+        ignorarTrocaDeMotivo = false;
+        motivoAtual = (String) comboMotivoDescarte.getSelectedItem();
+ 
+        carregarLotes();
+    }
+ 
+    // ---------- Aba Listar ----------
+ 
+    private void carregarHistorico() {
+        DefaultTableModel modelo = (DefaultTableModel) tabelaDescartes.getModel();
+        String procurado = Formatos.semAcentos(textoBuscarDescarte.getText().trim());
+        List<Descarte> descartes;
+        String texto;
+ 
+        modelo.setRowCount(0);
+        descartesListados.clear();
+ 
+        try {
+            descartes = descarteDao.listar();
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+ 
+        for (Descarte descarte : descartes) {
+            // A busca olha o código, a data, o motivo e o nome dos produtos
+            texto = descarte.getId() + " " + Formatos.data(descarte.getDataDescarte()) + " " + descarte.getMotivo();
+            for (ItemDescarte item : descarte.getItens()) {
+                texto += " " + item.getLote().getProduto().getNome();
+            }
+ 
+            if (Formatos.semAcentos(texto).contains(procurado)) {
+                descartesListados.add(descarte);
+                modelo.addRow(new Object[] {
+                    descarte.getId(),
+                    Formatos.data(descarte.getDataDescarte()),
+                    descarte.getMotivo(),
+                    descarte.getItens().size()
+                });
+            }
+        }
+    }
+ 
+    private void verDetalhes() {
+        int linha = tabelaDescartes.getSelectedRow();
+        Descarte descarte;
+        String texto;
+ 
+        if (linha < 0) {
+            avisar("Selecione um descarte na tabela.");
+            return;
+        }
+ 
+        descarte = descartesListados.get(tabelaDescartes.convertRowIndexToModel(linha));
+        texto = "Descarte " + descarte.getId() + " - " + Formatos.data(descarte.getDataDescarte())
+                + "\nMotivo: " + descarte.getMotivo() + "\n";
+        for (ItemDescarte item : descarte.getItens()) {
+            texto += "\nLote " + item.getLote().getId() + ": " + item.getLote().getProduto().getNome()
+                    + " | quantidade " + Formatos.quantidade(item.getQuantidade())
+                    + " | validade " + Formatos.data(item.getLote().getDataValidade());
+        }
+        JOptionPane.showMessageDialog(this, texto, "Detalhes", JOptionPane.INFORMATION_MESSAGE);
+    }
+ 
+    // ---------- Mensagens ----------
+ 
+    private void avisar(String mensagem) {
+        JOptionPane.showMessageDialog(this, mensagem, "Atenção", JOptionPane.WARNING_MESSAGE);
+    }
+ 
+    private void tratarErro(RuntimeException e) {
+        if (e instanceof UncheckedIOException) {
+            JOptionPane.showMessageDialog(this,
+                    "Não foi possível acessar os arquivos de dados.\n" + e.getMessage(),
+                    "Erro", JOptionPane.ERROR_MESSAGE);
+        } else {
+            avisar(e.getMessage());
+        }
+    }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">                          
+    private void initComponents() {
+
+        abasDescarte = new javax.swing.JTabbedPane();
+        jPanel1 = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+        textoDataDescarte = new javax.swing.JFormattedTextField();
+        jLabel2 = new javax.swing.JLabel();
+        comboMotivoDescarte = new javax.swing.JComboBox<>();
+        jLabel3 = new javax.swing.JLabel();
+        comboLoteDescarte = new javax.swing.JComboBox<>();
+        jLabel4 = new javax.swing.JLabel();
+        textoQuantidadeDescarte = new javax.swing.JTextField();
+        botaoAdicionarItemDescarte = new javax.swing.JButton();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        tabelaItensDescarte = new javax.swing.JTable();
+        botaoRemoverItemDescarte = new javax.swing.JButton();
+        botaoSalvarDescarte = new javax.swing.JButton();
+        botaoLimparDescarte = new javax.swing.JButton();
+        botaoVoltarCadastroDescarte = new javax.swing.JButton();
+        jPanel2 = new javax.swing.JPanel();
+        jLabel5 = new javax.swing.JLabel();
+        textoBuscarDescarte = new javax.swing.JTextField();
+        botaoBuscarDescarte = new javax.swing.JButton();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tabelaDescartes = new javax.swing.JTable();
+        botaoDetalhesDescarte = new javax.swing.JButton();
+        botaoVoltarListagemDescarte = new javax.swing.JButton();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        jLabel1.setText("Data:");
+
+        try {
+            textoDataDescarte.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.MaskFormatter("##/##/####")));
+        } catch (java.text.ParseException ex) {
+            ex.printStackTrace();
+        }
+
+        jLabel2.setText("Motivo:");
+
+        comboMotivoDescarte.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Vencido", "Impróprio para consumo" }));
+
+        jLabel3.setText("Lote:");
+
+        comboLoteDescarte.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+
+        jLabel4.setText("Quantidade:");
+
+        textoQuantidadeDescarte.setBackground(new java.awt.Color(204, 204, 204));
+
+        botaoAdicionarItemDescarte.setText("Adicionar Item");
+
+        tabelaItensDescarte.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Lote", "Produto", "Quantidade", "Validade"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tabelaItensDescarte.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        jScrollPane2.setViewportView(tabelaItensDescarte);
+
+        botaoRemoverItemDescarte.setText("Remover Item");
+
+        botaoSalvarDescarte.setText("Salvar Descarte");
+
+        botaoLimparDescarte.setText("Limpar");
+
+        botaoVoltarCadastroDescarte.setText("Voltar");
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGap(18, 18, 18)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel1)
+                                    .addComponent(jLabel2)
+                                    .addComponent(jLabel3)
+                                    .addComponent(jLabel4))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(textoDataDescarte, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(comboMotivoDescarte, javax.swing.GroupLayout.PREFERRED_SIZE, 180, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(comboLoteDescarte, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(textoQuantidadeDescarte, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                            .addComponent(botaoAdicionarItemDescarte)))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(botaoRemoverItemDescarte))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(botaoSalvarDescarte)
+                        .addGap(18, 18, 18)
+                        .addComponent(botaoLimparDescarte)
+                        .addGap(18, 18, 18)
+                        .addComponent(botaoVoltarCadastroDescarte)))
+                .addContainerGap(107, Short.MAX_VALUE))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(24, 24, 24)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel1)
+                    .addComponent(textoDataDescarte, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel2)
+                    .addComponent(comboMotivoDescarte, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel3)
+                    .addComponent(comboLoteDescarte, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel4)
+                    .addComponent(textoQuantidadeDescarte, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(botaoAdicionarItemDescarte)
+                .addGap(18, 18, 18)
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 149, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(botaoRemoverItemDescarte)
+                .addGap(18, 18, 18)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(botaoSalvarDescarte)
+                    .addComponent(botaoLimparDescarte)
+                    .addComponent(botaoVoltarCadastroDescarte))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+
+        abasDescarte.addTab("Descarte", jPanel1);
+
+        jLabel5.setText("Buscar:");
+
+        textoBuscarDescarte.setBackground(new java.awt.Color(204, 204, 204));
+
+        botaoBuscarDescarte.setText("Buscar");
+
+        tabelaDescartes.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Código", "Data", "Motivo", "Total de Itens"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tabelaDescartes.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        jScrollPane1.setViewportView(tabelaDescartes);
+
+        botaoDetalhesDescarte.setText("Ver detalhes");
+
+        botaoVoltarListagemDescarte.setText("Voltar");
+
+        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
+        jPanel2.setLayout(jPanel2Layout);
+        jPanel2Layout.setHorizontalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addGap(77, 77, 77)
+                .addComponent(jLabel5)
+                .addGap(18, 18, 18)
+                .addComponent(textoBuscarDescarte, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(botaoBuscarDescarte)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addGap(35, 35, 35)
+                .addComponent(botaoDetalhesDescarte)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 111, Short.MAX_VALUE)
+                .addComponent(botaoVoltarListagemDescarte)
+                .addGap(86, 86, 86))
+        );
+        jPanel2Layout.setVerticalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addGap(19, 19, 19)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel5)
+                    .addComponent(textoBuscarDescarte, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(botaoBuscarDescarte))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 176, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(botaoDetalhesDescarte)
+                    .addComponent(botaoVoltarListagemDescarte))
+                .addContainerGap(226, Short.MAX_VALUE))
+        );
+
+        abasDescarte.addTab("Listar", jPanel2);
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(abasDescarte)
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(abasDescarte)
+        );
+
+        pack();
+    }// </editor-fold>                        
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         */
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            logger.log(java.util.logging.Level.SEVERE, null, ex);
+        }
+        //</editor-fold>
+
+        /* Create and display the form */
+        java.awt.EventQueue.invokeLater(() -> new TelaDescarte().setVisible(true));
+    }
+
+    // Variables declaration - do not modify                     
+    private javax.swing.JTabbedPane abasDescarte;
+    private javax.swing.JButton botaoBuscarDescarte;
+    private javax.swing.JButton botaoAdicionarItemDescarte;
+    private javax.swing.JButton botaoDetalhesDescarte;
+    private javax.swing.JButton botaoLimparDescarte;
+    private javax.swing.JButton botaoRemoverItemDescarte;
+    private javax.swing.JButton botaoSalvarDescarte;
+    private javax.swing.JButton botaoVoltarCadastroDescarte;
+    private javax.swing.JButton botaoVoltarListagemDescarte;
+    private javax.swing.JComboBox<String> comboLoteDescarte;
+    private javax.swing.JComboBox<String> comboMotivoDescarte;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JTable tabelaDescartes;
+    private javax.swing.JTable tabelaItensDescarte;
+    private javax.swing.JTextField textoBuscarDescarte;
+    private javax.swing.JFormattedTextField textoDataDescarte;
+    private javax.swing.JTextField textoQuantidadeDescarte;
+    // End of variables declaration                   
+}
+
+```
+
+
+```java
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ */
+package visao;
+
+import dao.LoteDao;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.io.UncheckedIOException;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.JTable;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.DefaultTableModel;
+import models.Lote;
+import models.Produto;
+
+/**
+ *
+ * @author User
+ */
+public class TelaEstoque extends javax.swing.JFrame {
+    
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaEstoque.class.getName());
+
+    private static final int DIAS_ALERTA = 15;
+ 
+    private static final Color COR_VENCIDO = new Color(255, 205, 205);
+    private static final Color COR_ALERTA = new Color(255, 236, 179);
+ 
+    // Acesso aos dados dos lotes
+    private final LoteDao loteDao = new LoteDao();
+ 
+    // Lotes exibidos na tabela, na mesma ordem das linhas
+    private List<Lote> lotesListados = new ArrayList<>();
+ 
+    /**
+     * Creates new form telaEstoque
+     */
+    public TelaEstoque() {
+        initComponents();
+        configurarEventos();
+        carregarEstoque();
+    }
+    
+    // ---------- Eventos ----------
+ 
+    private void configurarEventos() {
+        botaoAtualizarEstoque.addActionListener(e -> carregarEstoque());
+        botaoVoltarEstoque.addActionListener(e -> dispose());
+ 
+        botaoBuscarEstoque.addActionListener(e -> carregarEstoque());
+        textoBuscarEstoque.addActionListener(e -> carregarEstoque());
+
+        // Filtra a tabela enquanto o usuário digita no campo Buscar
+        textoBuscarEstoque.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                carregarEstoque();
+            }
+ 
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                carregarEstoque();
+            }
+ 
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                carregarEstoque();
+            }
+        });
+ 
+        // Vermelho: lote vencido. Amarelo: vence em até DIAS_ALERTA dias (RF11 e RF12)
+        tabelaEstoque.setToolTipText("Vermelho: lote vencido | Amarelo: vence em até " + DIAS_ALERTA + " dias");
+        tabelaEstoque.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable tabela, Object valor,
+                    boolean selecionada, boolean foco, int linha, int coluna) {
+                Component celula = super.getTableCellRendererComponent(tabela, valor, selecionada, foco, linha, coluna);
+                int posicao = tabela.convertRowIndexToModel(linha);
+ 
+                if (!selecionada && posicao < lotesListados.size()) {
+                    Lote lote = lotesListados.get(posicao);
+                    if (lote.estaVencido()) {
+                        celula.setBackground(COR_VENCIDO);
+                        celula.setForeground(Color.BLACK);
+                    } else if (lote.diasParaVencer() <= DIAS_ALERTA) {
+                        celula.setBackground(COR_ALERTA);
+                        celula.setForeground(Color.BLACK);
+                    } else {
+                        celula.setBackground(tabela.getBackground());
+                        celula.setForeground(tabela.getForeground());
+                    }
+                }
+                return celula;
+            }
+        });
+ 
+        // Quando o usuário volta para esta janela, o estoque é recarregado (pode ter mudado em outra tela)
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowActivated(WindowEvent e) {
+                carregarEstoque();
+            }
+        });
+    }
+ 
+    // ---------- Estoque (RF10) ----------
+ 
+    private void carregarEstoque() {
+        String procurado = Formatos.semAcentos(textoBuscarEstoque.getText().trim());
+        List<Lote> encontrados = new ArrayList<>();
+        List<Lote> lotes;
+ 
+        try {
+            // Só lotes com saldo, do que vence primeiro ao último (FEFO)
+            lotes = loteDao.listarComSaldo();
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+ 
+        // A busca olha o número do lote e a descrição do produto
+        for (Lote lote : lotes) {
+            String texto = "lote " + lote.getId() + " " + descricao(lote.getProduto());
+            if (Formatos.semAcentos(texto).contains(procurado)) {
+                encontrados.add(lote);
+            }
+        }
+        lotesListados = encontrados;
+ 
+        DefaultTableModel modelo = (DefaultTableModel) tabelaEstoque.getModel();
+        modelo.setRowCount(0);
+        for (Lote lote : lotesListados) {
+            modelo.addRow(new Object[] {
+                lote.getId(),
+                descricao(lote.getProduto()),
+                Formatos.data(lote.getDataValidade()),
+                diasRestantes(lote),
+                Formatos.quantidade(lote.getSaldoAtual()),
+                lote.getProduto().getUnidadeMedida()
+            });
+        }
+    }
+ 
+    private String diasRestantes(Lote lote) {
+        long dias = lote.diasParaVencer();
+ 
+        if (dias < 0) {
+            return "Vencido";
+        }
+        if (dias == 0) {
+            return "Vence hoje";
+        }
+        return String.valueOf(dias);
+    }
+ 
+    // Nome, conteúdo e marca, para distinguir produtos parecidos (a unidade já tem coluna própria)
+    private String descricao(Produto produto) {
+        String texto = produto.getNome();
+ 
+        if (!produto.getConteudo().isEmpty()) {
+            texto += " - " + produto.getConteudo();
+        }
+        if (!produto.getMarca().isEmpty()) {
+            texto += " - " + produto.getMarca();
+        }
+        return texto;
+    }
+ 
+    // ---------- Mensagens ----------
+ 
+    private void tratarErro(RuntimeException e) {
+        if (e instanceof UncheckedIOException) {
+            JOptionPane.showMessageDialog(this,
+                    "Não foi possível acessar os arquivos de dados.\n" + e.getMessage(),
+                    "Erro", JOptionPane.ERROR_MESSAGE);
+        } else {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Atenção", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">                          
+    private void initComponents() {
+
+        abasEstoque = new javax.swing.JTabbedPane();
+        jPanel1 = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+        textoBuscarEstoque = new javax.swing.JTextField();
+        botaoBuscarEstoque = new javax.swing.JButton();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tabelaEstoque = new javax.swing.JTable();
+        botaoAtualizarEstoque = new javax.swing.JButton();
+        botaoVoltarEstoque = new javax.swing.JButton();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        jLabel1.setText("Buscar:");
+
+        textoBuscarEstoque.setBackground(new java.awt.Color(204, 204, 204));
+
+        botaoBuscarEstoque.setText("Buscar");
+
+        tabelaEstoque.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
+            },
+            new String [] {
+                "Lote", "Produto", "Validade", "Dias restantes", "Saldo", "Unidade"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tabelaEstoque.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        jScrollPane1.setViewportView(tabelaEstoque);
+
+        botaoAtualizarEstoque.setText("Atualizar");
+
+        botaoVoltarEstoque.setText("Voltar");
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 600, Short.MAX_VALUE)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(18, 18, 18)
+                .addComponent(jLabel1)
+                .addGap(18, 18, 18)
+                .addComponent(textoBuscarEstoque, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(botaoBuscarEstoque)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(18, 18, 18)
+                .addComponent(botaoAtualizarEstoque)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 111, Short.MAX_VALUE)
+                .addComponent(botaoVoltarEstoque)
+                .addGap(18, 18, 18))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(19, 19, 19)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel1)
+                    .addComponent(textoBuscarEstoque, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(botaoBuscarEstoque))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 300, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(botaoAtualizarEstoque)
+                    .addComponent(botaoVoltarEstoque))
+                .addContainerGap())
+        );
+
+        abasEstoque.addTab("Lotes em estoque", jPanel1);
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(abasEstoque)
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(abasEstoque)
+        );
+
+        pack();
+    }// </editor-fold>                        
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         */
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            logger.log(java.util.logging.Level.SEVERE, null, ex);
+        }
+        //</editor-fold>
+
+        /* Create and display the form */
+        java.awt.EventQueue.invokeLater(() -> new TelaEstoque().setVisible(true));
+    }
+
+    // Variables declaration - do not modify                     
+    private javax.swing.JTabbedPane abasEstoque;
+    private javax.swing.JButton botaoBuscarEstoque;
+    private javax.swing.JButton botaoAtualizarEstoque;
+    private javax.swing.JButton botaoVoltarEstoque;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable tabelaEstoque;
+    private javax.swing.JTextField textoBuscarEstoque;
+    // End of variables declaration                   
+}
+
+```
+
+
+
+## Tela Relatórios
+
+
+```java
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ */
+package visao;
+
+
+import dao.DistribuicaoDao;
+import java.io.UncheckedIOException;
+import java.time.LocalDate;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import models.Produto;
+import models.RelatorioPeriodo;
+import models.ResumoProduto;
+import dao.DoacaoDao;
+import dao.ProdutoDao;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import models.EstatisticasDescritivas;
+
+/**
+ *
+ * @author davit
+ */
+public class TelaRelatorios extends javax.swing.JFrame {
+    
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaRelatorios.class.getName());
+
+    /**
+     * Creates new form TelaRelatorios
+     */
+    
+        // Acesso aos dados das distribuições
+    private final DistribuicaoDao distribuicaoDao = new DistribuicaoDao();
+        // Acesso aos dados das doações
+    private final DoacaoDao doacaoDao = new DoacaoDao();
+    
+    // Acesso aos produtos (combo da aba Estatísticas)
+    private final ProdutoDao produtoDao = new ProdutoDao();
+
+    // Produtos do combo da aba Estatísticas, na mesma ordem dos itens
+    private List<Produto> produtosEstatistica = new ArrayList<>();
+
+    public TelaRelatorios() {
+        initComponents();
+        configurarEventos();
+        carregarProdutosEstatistica();
+        preencherPeriodo();
+    }
+
+    // Sugere o último mês nas três abas: de um mês atrás até hoje
+    private void preencherPeriodo() {
+        String inicio = Formatos.data(LocalDate.now().minusMonths(1));
+        String fim = Formatos.data(LocalDate.now());
+
+        textoDataInicioDistribuicao.setText(inicio);
+        textoDataFimDistribuicao.setText(fim);
+        textoDataInicioArrecadacao.setText(inicio);
+        textoDataFimArrecadacao.setText(fim);
+        textoDataInicioEstatistica.setText(inicio);
+        textoDataFimEstatistica.setText(fim);
+    }
+   
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">                          
+    private void initComponents() {
+
+        abasRelatorios = new javax.swing.JTabbedPane();
+        jPanel1 = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        textoDataInicioDistribuicao = new javax.swing.JFormattedTextField();
+        textoDataFimDistribuicao = new javax.swing.JFormattedTextField();
+        botaoGerarDistribuicao = new javax.swing.JButton();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tabelaRelatorioDistribuicao = new javax.swing.JTable();
+        jLabel3 = new javax.swing.JLabel();
+        jLabel4 = new javax.swing.JLabel();
+        botaoVoltarDistribuicao = new javax.swing.JButton();
+        rotuloTotalDistribuicoes = new javax.swing.JLabel();
+        rotuloProdutosDistintos = new javax.swing.JLabel();
+        jPanel2 = new javax.swing.JPanel();
+        jPanel4 = new javax.swing.JPanel();
+        jLabel5 = new javax.swing.JLabel();
+        jLabel6 = new javax.swing.JLabel();
+        textoDataInicioArrecadacao = new javax.swing.JFormattedTextField();
+        textoDataFimArrecadacao = new javax.swing.JFormattedTextField();
+        botaoGerarArrecadacao = new javax.swing.JButton();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        tabelaRelatorioArrecadacao = new javax.swing.JTable();
+        jLabel7 = new javax.swing.JLabel();
+        jLabel8 = new javax.swing.JLabel();
+        botaoVoltarArrecadacao = new javax.swing.JButton();
+        rotuloTotalDoacoes = new javax.swing.JLabel();
+        rotuloProdutosArrecadacao = new javax.swing.JLabel();
+        jPanel3 = new javax.swing.JPanel();
+        jLabel13 = new javax.swing.JLabel();
+        comboOrigemEstatistica = new javax.swing.JComboBox<>();
+        jLabel9 = new javax.swing.JLabel();
+        comboProdutoEstatistica = new javax.swing.JComboBox<>();
+        jLabel10 = new javax.swing.JLabel();
+        jLabel11 = new javax.swing.JLabel();
+        textoDataInicioEstatistica = new javax.swing.JFormattedTextField();
+        textoDataFimEstatistica = new javax.swing.JFormattedTextField();
+        botaoCalcularEstatistica = new javax.swing.JButton();
+        jScrollPane3 = new javax.swing.JScrollPane();
+        tabelaEstatisticas = new javax.swing.JTable();
+        botaoVoltarEstatistica = new javax.swing.JButton();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setTitle("Relatorios");
+
+        jLabel1.setText("De:");
+
+        jLabel2.setText("Até:");
+
+        try {
+            textoDataInicioDistribuicao.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.MaskFormatter("##/##/####")));
+        } catch (java.text.ParseException ex) {
+            ex.printStackTrace();
+        }
+
+        try {
+            textoDataFimDistribuicao.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.MaskFormatter("##/##/####")));
+        } catch (java.text.ParseException ex) {
+            ex.printStackTrace();
+        }
+
+        botaoGerarDistribuicao.setText("Gerar");
+
+        tabelaRelatorioDistribuicao.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null}
+            },
+            new String [] {
+                "Produto", "Unidade", "Quantidade Distribuida"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tabelaRelatorioDistribuicao.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tabelaRelatorioDistribuicao.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        jScrollPane1.setViewportView(tabelaRelatorioDistribuicao);
+
+        jLabel3.setText("Distribuições no período:");
+
+        jLabel4.setText("Produtos Distintos:");
+
+        botaoVoltarDistribuicao.setText("Voltar");
+
+        rotuloTotalDistribuicoes.setText("0");
+
+        rotuloProdutosDistintos.setText("0");
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGap(58, 58, 58)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addComponent(textoDataInicioDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(40, 40, 40)
+                                .addComponent(botaoGerarDistribuicao))
+                            .addComponent(textoDataFimDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGap(37, 37, 37)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addComponent(jLabel3)
+                                .addGap(18, 18, 18)
+                                .addComponent(rotuloTotalDistribuicoes, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addComponent(jLabel4)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(rotuloProdutosDistintos, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGap(126, 126, 126)
+                        .addComponent(botaoVoltarDistribuicao)))
+                .addContainerGap(84, Short.MAX_VALUE))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(11, 11, 11)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel1)
+                    .addComponent(textoDataInicioDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(botaoGerarDistribuicao))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel2)
+                    .addComponent(textoDataFimDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel3)
+                    .addComponent(rotuloTotalDistribuicoes))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel4)
+                    .addComponent(rotuloProdutosDistintos))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(botaoVoltarDistribuicao)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+
+        abasRelatorios.addTab("Distribuição", jPanel1);
+
+        jLabel5.setText("De:");
+
+        jLabel6.setText("Até:");
+
+        try {
+            textoDataInicioArrecadacao.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.MaskFormatter("##/##/####")));
+        } catch (java.text.ParseException ex) {
+            ex.printStackTrace();
+        }
+
+        try {
+            textoDataFimArrecadacao.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.MaskFormatter("##/##/####")));
+        } catch (java.text.ParseException ex) {
+            ex.printStackTrace();
+        }
+
+        botaoGerarArrecadacao.setText("Gerar");
+
+        tabelaRelatorioArrecadacao.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null}
+            },
+            new String [] {
+                "Produto", "Unidade", "Quantidade Arrecadada"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tabelaRelatorioArrecadacao.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        jScrollPane2.setViewportView(tabelaRelatorioArrecadacao);
+
+        jLabel7.setText("Doações no período:");
+
+        jLabel8.setText("Produtos Distintos:");
+
+        botaoVoltarArrecadacao.setText("Voltar");
+
+        rotuloTotalDoacoes.setText("0");
+
+        rotuloProdutosArrecadacao.setText("0");
+
+        javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
+        jPanel4.setLayout(jPanel4Layout);
+        jPanel4Layout.setHorizontalGroup(
+            jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+            .addGroup(jPanel4Layout.createSequentialGroup()
+                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel4Layout.createSequentialGroup()
+                        .addGap(58, 58, 58)
+                        .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(jPanel4Layout.createSequentialGroup()
+                                .addComponent(textoDataInicioArrecadacao, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(40, 40, 40)
+                                .addComponent(botaoGerarArrecadacao))
+                            .addComponent(textoDataFimArrecadacao, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(jPanel4Layout.createSequentialGroup()
+                        .addGap(37, 37, 37)
+                        .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(jPanel4Layout.createSequentialGroup()
+                                .addComponent(jLabel7)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(rotuloTotalDoacoes, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(jPanel4Layout.createSequentialGroup()
+                                .addComponent(jLabel8)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(rotuloProdutosArrecadacao, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                    .addGroup(jPanel4Layout.createSequentialGroup()
+                        .addGap(126, 126, 126)
+                        .addComponent(botaoVoltarArrecadacao)))
+                .addContainerGap(72, Short.MAX_VALUE))
+        );
+        jPanel4Layout.setVerticalGroup(
+            jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel4Layout.createSequentialGroup()
+                .addGap(11, 11, 11)
+                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel5)
+                    .addComponent(textoDataInicioArrecadacao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(botaoGerarArrecadacao))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel6)
+                    .addComponent(textoDataFimArrecadacao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel7)
+                    .addComponent(rotuloTotalDoacoes))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel8)
+                    .addComponent(rotuloProdutosArrecadacao))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(botaoVoltarArrecadacao)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+
+        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
+        jPanel2.setLayout(jPanel2Layout);
+        jPanel2Layout.setHorizontalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 423, Short.MAX_VALUE)
+            .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
+                    .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jPanel4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+        );
+        jPanel2Layout.setVerticalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 399, Short.MAX_VALUE)
+            .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
+                    .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jPanel4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+        );
+
+        abasRelatorios.addTab("Arrecadação", jPanel2);
+
+        jLabel13.setText("Origem:");
+
+        comboOrigemEstatistica.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Distribuição", "Arrecadação" }));
+
+        jLabel9.setText("Produto:");
+
+        comboProdutoEstatistica.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+
+        jLabel10.setText("De:");
+
+        jLabel11.setText("Até:");
+
+        try {
+            textoDataInicioEstatistica.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.MaskFormatter("##/##/####")));
+        } catch (java.text.ParseException ex) {
+            ex.printStackTrace();
+        }
+
+        try {
+            textoDataFimEstatistica.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.MaskFormatter("##/##/####")));
+        } catch (java.text.ParseException ex) {
+            ex.printStackTrace();
+        }
+
+        botaoCalcularEstatistica.setText("Calcular");
+
+        tabelaEstatisticas.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null},
+                {null, null},
+                {null, null},
+                {null, null},
+                {null, null},
+                {null, null}
+            },
+            new String [] {
+                "Estatística", "Valor"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        jScrollPane3.setViewportView(tabelaEstatisticas);
+
+        botaoVoltarEstatistica.setText("Voltar");
+
+        javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
+        jPanel3.setLayout(jPanel3Layout);
+        jPanel3Layout.setHorizontalGroup(
+            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addGap(28, 28, 28)
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addGroup(jPanel3Layout.createSequentialGroup()
+                                .addComponent(jLabel13, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(18, 18, 18)
+                                .addComponent(comboOrigemEstatistica, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(jPanel3Layout.createSequentialGroup()
+                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addComponent(jLabel10, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(jLabel9)
+                                    .addComponent(jLabel11, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addGroup(jPanel3Layout.createSequentialGroup()
+                                        .addGap(18, 18, 18)
+                                        .addComponent(comboProdutoEstatistica, javax.swing.GroupLayout.PREFERRED_SIZE, 340, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addComponent(textoDataFimEstatistica, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                            .addComponent(textoDataInicioEstatistica, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE))))))
+                        .addGap(18, 18, 18)
+                        .addComponent(botaoCalcularEstatistica))
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addGap(166, 166, 166)
+                        .addComponent(botaoVoltarEstatistica)))
+                .addContainerGap(84, Short.MAX_VALUE))
+        );
+        jPanel3Layout.setVerticalGroup(
+            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addGap(23, 23, 23)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel13)
+                    .addComponent(comboOrigemEstatistica, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel9)
+                    .addComponent(comboProdutoEstatistica, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel10)
+                    .addComponent(textoDataInicioEstatistica, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel11)
+                    .addComponent(textoDataFimEstatistica, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(botaoCalcularEstatistica))
+                .addGap(18, 18, 18)
+                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 26, Short.MAX_VALUE)
+                .addComponent(botaoVoltarEstatistica)
+                .addGap(21, 21, 21))
+        );
+
+        abasRelatorios.addTab("Estatísticas", jPanel3);
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(abasRelatorios)
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(abasRelatorios)
+        );
+
+        pack();
+    }// </editor-fold>                        
+
+    
+        // ---------- Eventos ----------
+
+    private void configurarEventos() {
+        botaoGerarDistribuicao.addActionListener(e -> gerarRelatorioDistribuicao());
+        botaoVoltarDistribuicao.addActionListener(e -> dispose());
+        botaoGerarArrecadacao.addActionListener(e -> gerarRelatorioArrecadacao());
+        botaoVoltarArrecadacao.addActionListener(e -> dispose());
+                botaoCalcularEstatistica.addActionListener(e -> calcularEstatisticas());
+        botaoVoltarEstatistica.addActionListener(e -> dispose());
+
+        // Ao abrir a aba Estatísticas, a lista de produtos é recarregada (pode ter mudado em outra tela)
+        abasRelatorios.addChangeListener(e -> {
+            if (abasRelatorios.getSelectedIndex() == 2) {
+                carregarProdutosEstatistica();
+            }
+        });
+    }
+
+    // ---------- Relatório de distribuição (RF14) ----------
+
+    private void gerarRelatorioDistribuicao() {
+        LocalDate dataInicio;
+        LocalDate dataFim;
+        RelatorioPeriodo relatorio;
+
+        try {
+            dataInicio = Formatos.lerData(textoDataInicioDistribuicao.getText(), "data inicial");
+            dataFim = Formatos.lerData(textoDataFimDistribuicao.getText(), "data final");
+            relatorio = distribuicaoDao.gerarRelatorio(dataInicio, dataFim);
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+
+        DefaultTableModel modelo = (DefaultTableModel) tabelaRelatorioDistribuicao.getModel();
+        modelo.setRowCount(0);
+        for (ResumoProduto linha : relatorio.getLinhas()) {
+            modelo.addRow(new Object[] {
+                descricao(linha.getProduto()),
+                linha.getProduto().getUnidadeMedida(),
+                Formatos.quantidade(linha.getQuantidadeTotal())
+            });
+        }
+
+        rotuloTotalDistribuicoes.setText(String.valueOf(relatorio.getTotalRegistros()));
+        rotuloProdutosDistintos.setText(String.valueOf(relatorio.getTotalProdutos()));
+
+        if (relatorio.getTotalRegistros() == 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Nenhuma distribuição entre " + Formatos.data(dataInicio)
+                    + " e " + Formatos.data(dataFim) + ".",
+                    "Relatório de distribuição", JOptionPane.INFORMATION_MESSAGE);
+        }
+    }
+    
+    
+        // ---------- Relatório de arrecadação (RF15) ----------
+
+    private void gerarRelatorioArrecadacao() {
+        LocalDate dataInicio;
+        LocalDate dataFim;
+        RelatorioPeriodo relatorio;
+
+        try {
+            dataInicio = Formatos.lerData(textoDataInicioArrecadacao.getText(), "data inicial");
+            dataFim = Formatos.lerData(textoDataFimArrecadacao.getText(), "data final");
+            relatorio = doacaoDao.gerarRelatorio(dataInicio, dataFim);
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+
+        DefaultTableModel modelo = (DefaultTableModel) tabelaRelatorioArrecadacao.getModel();
+        modelo.setRowCount(0);
+        for (ResumoProduto linha : relatorio.getLinhas()) {
+            modelo.addRow(new Object[] {
+                descricao(linha.getProduto()),
+                linha.getProduto().getUnidadeMedida(),
+                Formatos.quantidade(linha.getQuantidadeTotal())
+            });
+        }
+
+        rotuloTotalDoacoes.setText(String.valueOf(relatorio.getTotalRegistros()));
+        rotuloProdutosArrecadacao.setText(String.valueOf(relatorio.getTotalProdutos()));
+
+        if (relatorio.getTotalRegistros() == 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Nenhuma doação entre " + Formatos.data(dataInicio)
+                    + " e " + Formatos.data(dataFim) + ".",
+                    "Relatório de arrecadação", JOptionPane.INFORMATION_MESSAGE);
+        }
+    }
+    
+    
+    
+        // ---------- Estatísticas descritivas (RF16) ----------
+
+    private void carregarProdutosEstatistica() {
+        Produto selecionado = produtoSelecionadoEstatistica();
+        List<Produto> produtos;
+        int posicao = -1;
+
+        try {
+            produtos = new ArrayList<>(produtoDao.listar());
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+
+        produtos.sort(Comparator.comparing(produto -> Formatos.semAcentos(produto.getNome())));
+        produtosEstatistica = produtos;
+
+        comboProdutoEstatistica.removeAllItems();
+        for (int i = 0; i < produtos.size(); i++) {
+            comboProdutoEstatistica.addItem(Formatos.produto(produtos.get(i)));
+            if (selecionado != null && produtos.get(i).getId() == selecionado.getId()) {
+                posicao = i;
+            }
+        }
+        // Mantém o produto que já estava escolhido, se ele ainda existe
+        if (posicao >= 0) {
+            comboProdutoEstatistica.setSelectedIndex(posicao);
+        }
+    }
+
+    private Produto produtoSelecionadoEstatistica() {
+        int posicao = comboProdutoEstatistica.getSelectedIndex();
+
+        if (posicao < 0 || posicao >= produtosEstatistica.size()) {
+            return null;
+        }
+        return produtosEstatistica.get(posicao);
+    }
+
+    private void calcularEstatisticas() {
+        boolean distribuicao = comboOrigemEstatistica.getSelectedIndex() == 0;
+        String registro = distribuicao ? "distribuições" : "doações";
+        Produto produto = produtoSelecionadoEstatistica();
+        LocalDate dataInicio;
+        LocalDate dataFim;
+        List<BigDecimal> quantidades;
+        EstatisticasDescritivas estatisticas;
+        String unidade;
+
+        DefaultTableModel modelo = (DefaultTableModel) tabelaEstatisticas.getModel();
+
+        try {
+            if (produto == null) {
+                throw new IllegalArgumentException("Selecione um produto.");
+            }
+            dataInicio = Formatos.lerData(textoDataInicioEstatistica.getText(), "data inicial");
+            dataFim = Formatos.lerData(textoDataFimEstatistica.getText(), "data final");
+
+            if (distribuicao) {
+                quantidades = distribuicaoDao.listarQuantidadesPorDistribuicao(
+                        produto.getId(), dataInicio, dataFim);
+            } else {
+                quantidades = doacaoDao.listarQuantidadesPorDoacao(
+                        produto.getId(), dataInicio, dataFim);
+            }
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            tratarErro(e);
+            return;
+        }
+
+        modelo.setRowCount(0);
+        if (quantidades.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Nenhuma das " + registro + " entre " + Formatos.data(dataInicio)
+                    + " e " + Formatos.data(dataFim) + " tem o produto " + produto.getNome() + ".",
+                    "Estatísticas", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        estatisticas = new EstatisticasDescritivas(quantidades);
+        unidade = produto.getUnidadeMedida();
+
+        modelo.addRow(new Object[] {"Número de " + registro, estatisticas.getQuantidade()});
+        modelo.addRow(new Object[] {"Total", valorComUnidade(estatisticas.getTotal(), unidade)});
+        modelo.addRow(new Object[] {"Média", valorComUnidade(estatisticas.getMedia(), unidade)});
+        modelo.addRow(new Object[] {"Mediana", valorComUnidade(estatisticas.getMediana(), unidade)});
+        modelo.addRow(new Object[] {"Mínimo", valorComUnidade(estatisticas.getMinimo(), unidade)});
+        modelo.addRow(new Object[] {"Máximo", valorComUnidade(estatisticas.getMaximo(), unidade)});
+    }
+
+    // No máximo duas casas decimais, sem zeros sobrando (4,50 vira 4,5), seguido da unidade
+    private String valorComUnidade(BigDecimal valor, String unidade) {
+        BigDecimal arredondado = valor.setScale(2, RoundingMode.HALF_UP).stripTrailingZeros();
+
+        return Formatos.quantidade(arredondado) + " " + unidade;
+    }
+    
+        // ---------- Apoio ----------
+
+    // Nome, conteúdo e marca, para distinguir produtos parecidos (a unidade já tem coluna própria)
+    private String descricao(Produto produto) {
+        String texto = produto.getNome();
+
+        if (!produto.getConteudo().isEmpty()) {
+            texto += " - " + produto.getConteudo();
+        }
+        if (!produto.getMarca().isEmpty()) {
+            texto += " - " + produto.getMarca();
+        }
+        return texto;
+    }
+
+    private void tratarErro(RuntimeException e) {
+        if (e instanceof UncheckedIOException) {
+            JOptionPane.showMessageDialog(this,
+                    "Não foi possível acessar os arquivos de dados.\n" + e.getMessage(),
+                    "Erro", JOptionPane.ERROR_MESSAGE);
+        } else {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Atenção", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+    
+    
+    
+    
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         */
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            logger.log(java.util.logging.Level.SEVERE, null, ex);
+        }
+        //</editor-fold>
+
+        /* Create and display the form */
+        java.awt.EventQueue.invokeLater(() -> new TelaRelatorios().setVisible(true));
+    }
+
+    // Variables declaration - do not modify                     
+    private javax.swing.JTabbedPane abasRelatorios;
+    private javax.swing.JButton botaoCalcularEstatistica;
+    private javax.swing.JButton botaoGerarArrecadacao;
+    private javax.swing.JButton botaoGerarDistribuicao;
+    private javax.swing.JButton botaoVoltarArrecadacao;
+    private javax.swing.JButton botaoVoltarDistribuicao;
+    private javax.swing.JButton botaoVoltarEstatistica;
+    private javax.swing.JComboBox<String> comboOrigemEstatistica;
+    private javax.swing.JComboBox<String> comboProdutoEstatistica;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel10;
+    private javax.swing.JLabel jLabel11;
+    private javax.swing.JLabel jLabel13;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
+    private javax.swing.JLabel jLabel8;
+    private javax.swing.JLabel jLabel9;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel jPanel3;
+    private javax.swing.JPanel jPanel4;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JScrollPane jScrollPane3;
+    private javax.swing.JLabel rotuloProdutosArrecadacao;
+    private javax.swing.JLabel rotuloProdutosDistintos;
+    private javax.swing.JLabel rotuloTotalDistribuicoes;
+    private javax.swing.JLabel rotuloTotalDoacoes;
+    private javax.swing.JTable tabelaEstatisticas;
+    private javax.swing.JTable tabelaRelatorioArrecadacao;
+    private javax.swing.JTable tabelaRelatorioDistribuicao;
+    private javax.swing.JFormattedTextField textoDataFimArrecadacao;
+    private javax.swing.JFormattedTextField textoDataFimDistribuicao;
+    private javax.swing.JFormattedTextField textoDataFimEstatistica;
+    private javax.swing.JFormattedTextField textoDataInicioArrecadacao;
+    private javax.swing.JFormattedTextField textoDataInicioDistribuicao;
+    private javax.swing.JFormattedTextField textoDataInicioEstatistica;
+    // End of variables declaration                   
+}
+
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
