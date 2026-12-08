@@ -66,11 +66,7 @@
                                       <EmptySpace type="unrelated" max="-2" attributes="0"/>
                                       <Group type="103" groupAlignment="0" attributes="0">
                                           <Component id="textoDataDistribuicao" alignment="0" min="-2" pref="150" max="-2" attributes="0"/>
-                                          <Group type="102" alignment="0" attributes="0">
-                                              <Component id="textoCodigoDistribuicao" min="-2" pref="150" max="-2" attributes="0"/>
-                                              <EmptySpace type="unrelated" max="-2" attributes="0"/>
-                                              <Component id="botaoBuscarCodigoDistribuicao" min="-2" max="-2" attributes="0"/>
-                                          </Group>
+                                          <Component id="textoCodigoDistribuicao" alignment="0" min="-2" pref="150" max="-2" attributes="0"/>
                                           <Component id="comboProdutoDistribuicao" alignment="0" min="-2" pref="340" max="-2" attributes="0"/>
                                           <Component id="textoQuantidadeDistribuicao" alignment="0" min="-2" pref="150" max="-2" attributes="0"/>
                                           <Component id="textoLoteSugerido" alignment="0" min="-2" pref="150" max="-2" attributes="0"/>
@@ -108,7 +104,6 @@
                       <Group type="103" groupAlignment="3" attributes="0">
                           <Component id="jLabel7" alignment="3" min="-2" max="-2" attributes="0"/>
                           <Component id="textoCodigoDistribuicao" alignment="3" min="-2" max="-2" attributes="0"/>
-                          <Component id="botaoBuscarCodigoDistribuicao" alignment="3" min="-2" max="-2" attributes="0"/>
                       </Group>
                       <EmptySpace type="separate" max="-2" attributes="0"/>
                       <Group type="103" groupAlignment="3" attributes="0">
@@ -161,11 +156,6 @@
               </Properties>
             </Component>
             <Component class="javax.swing.JTextField" name="textoCodigoDistribuicao">
-            </Component>
-            <Component class="javax.swing.JButton" name="botaoBuscarCodigoDistribuicao">
-              <Properties>
-                <Property name="text" type="java.lang.String" value="Buscar"/>
-              </Properties>
             </Component>
             <Component class="javax.swing.JLabel" name="jLabel3">
               <Properties>
@@ -305,8 +295,6 @@
                       <Component id="jLabel6" min="-2" max="-2" attributes="0"/>
                       <EmptySpace type="separate" max="-2" attributes="0"/>
                       <Component id="textoBuscarDistribuicao" min="-2" pref="100" max="-2" attributes="0"/>
-                      <EmptySpace type="separate" max="-2" attributes="0"/>
-                      <Component id="botaoBuscarListaDistribuicao" min="-2" max="-2" attributes="0"/>
                       <EmptySpace max="32767" attributes="0"/>
                   </Group>
                   <Group type="102" attributes="0">
@@ -327,7 +315,6 @@
                       <Group type="103" groupAlignment="3" attributes="0">
                           <Component id="jLabel6" alignment="3" min="-2" max="-2" attributes="0"/>
                           <Component id="textoBuscarDistribuicao" alignment="3" min="-2" max="-2" attributes="0"/>
-                          <Component id="botaoBuscarListaDistribuicao" alignment="3" min="-2" max="-2" attributes="0"/>
                       </Group>
                       <EmptySpace max="-2" attributes="0"/>
                       <Component id="jScrollPane1" min="-2" pref="176" max="-2" attributes="0"/>
@@ -353,11 +340,6 @@
                 <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                   <Color blue="cc" green="cc" red="cc" type="rgb"/>
                 </Property>
-              </Properties>
-            </Component>
-            <Component class="javax.swing.JButton" name="botaoBuscarListaDistribuicao">
-              <Properties>
-                <Property name="text" type="java.lang.String" value="Buscar"/>
               </Properties>
             </Component>
             <Container class="javax.swing.JScrollPane" name="jScrollPane1">

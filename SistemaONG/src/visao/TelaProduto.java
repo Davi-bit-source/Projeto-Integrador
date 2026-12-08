@@ -65,9 +65,6 @@ public class TelaProduto extends javax.swing.JFrame {
         botaoExcluirProduto.addActionListener(e -> excluirSelecionado());
         botaoVoltarListagem.addActionListener(e -> voltar());
  
-        botaoBuscarProduto.addActionListener(e -> carregarTabela());
-        textoBuscar.addActionListener(e -> carregarTabela());
-
         // Filtra a tabela enquanto o usuário digita no campo Buscar
         textoBuscar.getDocument().addDocumentListener(new DocumentListener() {
             @Override
@@ -334,7 +331,6 @@ public class TelaProduto extends javax.swing.JFrame {
         jPanel3 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         textoBuscar = new javax.swing.JTextField();
-        botaoBuscarProduto = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         tabelaListagemProdutos = new javax.swing.JTable();
         botaoEditarProduto = new javax.swing.JButton();
@@ -454,8 +450,6 @@ public class TelaProduto extends javax.swing.JFrame {
 
         textoBuscar.setBackground(new java.awt.Color(204, 204, 204));
 
-        botaoBuscarProduto.setText("Buscar");
-
         tabelaListagemProdutos.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null, null, null},
@@ -494,8 +488,6 @@ public class TelaProduto extends javax.swing.JFrame {
                 .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(textoBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addComponent(botaoBuscarProduto)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addGap(45, 45, 45)
@@ -512,8 +504,7 @@ public class TelaProduto extends javax.swing.JFrame {
                 .addGap(19, 19, 19)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel1)
-                    .addComponent(textoBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(botaoBuscarProduto))
+                    .addComponent(textoBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 180, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -583,7 +574,6 @@ public class TelaProduto extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JComboBox<String> Unidades;
     private javax.swing.JTabbedPane abasProduto;
-    private javax.swing.JButton botaoBuscarProduto;
     private javax.swing.JButton botaoCancelarProduto;
     private javax.swing.JButton botaoEditarProduto;
     private javax.swing.JButton botaoExcluirProduto;

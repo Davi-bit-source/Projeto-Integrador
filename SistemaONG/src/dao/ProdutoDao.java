@@ -187,6 +187,17 @@ public class ProdutoDao {
         return codigo != null && codigo.startsWith(PREFIXO_INTERNO);
     }
 
+    /**
+     * Atalho para digitar um código interno: "i2" ou "i02" viram "INT-0002".
+     * Devolve null quando o texto não é "i" seguido de número.
+     */
+    public static String codigoInternoPeloNumero(String digitado) {
+        if (!digitado.matches("(?i)i(n(t-?)?)?\\d{1,6}")) {
+            return null;
+        }
+        return String.format("%s%04d", PREFIXO_INTERNO, Integer.parseInt(digitado.replaceAll("\\D", "")));
+    }
+
     /** Verdadeiro para códigos de barras de uso interno de loja: prefixo 20 a 29 (RN03). */
     public static boolean usaPrefixoDeLoja(String codigo) {
         return codigo != null && codigo.trim().matches("2\\d{7}|2\\d{12}");

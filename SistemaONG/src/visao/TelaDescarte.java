@@ -76,9 +76,6 @@ public class TelaDescarte extends javax.swing.JFrame {
         botaoDetalhesDescarte.addActionListener(e -> verDetalhes());
         botaoVoltarListagemDescarte.addActionListener(e -> dispose());
  
-        botaoBuscarDescarte.addActionListener(e -> carregarHistorico());
-        textoBuscarDescarte.addActionListener(e -> carregarHistorico());
-
         // Filtra a tabela enquanto o usuário digita no campo Buscar
         textoBuscarDescarte.getDocument().addDocumentListener(new DocumentListener() {
             @Override
@@ -374,7 +371,6 @@ public class TelaDescarte extends javax.swing.JFrame {
         jPanel2 = new javax.swing.JPanel();
         jLabel5 = new javax.swing.JLabel();
         textoBuscarDescarte = new javax.swing.JTextField();
-        botaoBuscarDescarte = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         tabelaDescartes = new javax.swing.JTable();
         botaoDetalhesDescarte = new javax.swing.JButton();
@@ -508,8 +504,6 @@ public class TelaDescarte extends javax.swing.JFrame {
 
         textoBuscarDescarte.setBackground(new java.awt.Color(204, 204, 204));
 
-        botaoBuscarDescarte.setText("Buscar");
-
         tabelaDescartes.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
@@ -546,8 +540,6 @@ public class TelaDescarte extends javax.swing.JFrame {
                 .addComponent(jLabel5)
                 .addGap(18, 18, 18)
                 .addComponent(textoBuscarDescarte, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addComponent(botaoBuscarDescarte)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addGap(35, 35, 35)
@@ -562,8 +554,7 @@ public class TelaDescarte extends javax.swing.JFrame {
                 .addGap(19, 19, 19)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel5)
-                    .addComponent(textoBuscarDescarte, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(botaoBuscarDescarte))
+                    .addComponent(textoBuscarDescarte, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 176, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -616,7 +607,6 @@ public class TelaDescarte extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTabbedPane abasDescarte;
-    private javax.swing.JButton botaoBuscarDescarte;
     private javax.swing.JButton botaoAdicionarItemDescarte;
     private javax.swing.JButton botaoDetalhesDescarte;
     private javax.swing.JButton botaoLimparDescarte;

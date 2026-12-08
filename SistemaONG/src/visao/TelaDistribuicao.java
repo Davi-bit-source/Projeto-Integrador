@@ -7,12 +7,15 @@ package visao;
 import dao.DistribuicaoDao;
 import dao.LoteDao;
 import dao.ProdutoDao;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
@@ -57,8 +60,18 @@ public class TelaDistribuicao extends javax.swing.JFrame {
 
     private void configurarEventos() {
         // Aba Distribuição
-        botaoBuscarCodigoDistribuicao.addActionListener(e -> buscarPorCodigo());
         textoCodigoDistribuicao.addActionListener(e -> buscarPorCodigo()); // Enter no campo
+        // Sugere o restante do código enquanto o usuário digita
+        textoCodigoDistribuicao.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyTyped(KeyEvent e) {
+                char tecla = e.getKeyChar();
+                if (Character.isLetterOrDigit(tecla) || tecla == '-') {
+                    // Roda depois que a letra já entrou no campo
+                    SwingUtilities.invokeLater(() -> sugerirCodigo());
+                }
+            }
+        });
         comboProdutoDistribuicao.addActionListener(e -> sugerirLote());
         botaoAdicionarItemDistribuicao.addActionListener(e -> adicionarItem());
         botaoRemoverItemDistribuicao.addActionListener(e -> removerItem());
@@ -70,9 +83,6 @@ public class TelaDistribuicao extends javax.swing.JFrame {
         botaoDetalhesDistribuicao.addActionListener(e -> verDetalhes());
         botaoExcluirDistribuicao.addActionListener(e -> excluir());
         botaoVoltarListagemDistribuicao.addActionListener(e -> dispose());
-
-        botaoBuscarListaDistribuicao.addActionListener(e -> carregarHistorico());
-        textoBuscarDistribuicao.addActionListener(e -> carregarHistorico());
 
         // Filtra a tabela enquanto o usuário digita no campo Buscar
         textoBuscarDistribuicao.getDocument().addDocumentListener(new DocumentListener() {
@@ -105,6 +115,47 @@ public class TelaDistribuicao extends javax.swing.JFrame {
         }
         for (Produto produto : produtos) {
             comboProdutoDistribuicao.addItem(Formatos.produto(produto));
+        }
+    }
+
+    // Completa o campo com o primeiro código cadastrado que começa com o que foi digitado.
+    // A parte sugerida fica marcada: continuar digitando troca, Backspace apaga e Enter aceita
+    private void sugerirCodigo() {
+        String digitado = textoCodigoDistribuicao.getText();
+        String codigo;
+        String sugestao = null;
+        String interno;
+        int posicaoSugerida = -1;
+        int posicaoDoNumero = -1;
+
+        if (digitado.isEmpty() || textoCodigoDistribuicao.getCaretPosition() != digitado.length()) {
+            return;
+        }
+        interno = ProdutoDao.codigoInternoPeloNumero(digitado);
+        for (int posicao = 0; posicao < produtos.size(); posicao++) {
+            codigo = produtos.get(posicao).getCodigo();
+            if (codigo.equalsIgnoreCase(digitado)) {
+                comboProdutoDistribuicao.setSelectedIndex(posicao);
+                return;
+            }
+            if (codigo.regionMatches(true, 0, digitado, 0, digitado.length())
+                    && (sugestao == null || codigo.compareTo(sugestao) < 0)) {
+                sugestao = codigo;
+                posicaoSugerida = posicao;
+            }
+            if (codigo.equals(interno)) {
+                posicaoDoNumero = posicao;
+            }
+        }
+        if (sugestao != null) {
+            textoCodigoDistribuicao.setText(sugestao);
+            textoCodigoDistribuicao.setCaretPosition(sugestao.length());
+            textoCodigoDistribuicao.moveCaretPosition(digitado.length());
+            comboProdutoDistribuicao.setSelectedIndex(posicaoSugerida);
+        } else if (posicaoDoNumero >= 0) {
+            // Digitou só o número depois do "i": troca pelo código completo
+            textoCodigoDistribuicao.setText(interno);
+            comboProdutoDistribuicao.setSelectedIndex(posicaoDoNumero);
         }
     }
 
@@ -415,7 +466,6 @@ public class TelaDistribuicao extends javax.swing.JFrame {
         textoDataDistribuicao = new javax.swing.JFormattedTextField();
         jLabel7 = new javax.swing.JLabel();
         textoCodigoDistribuicao = new javax.swing.JTextField();
-        botaoBuscarCodigoDistribuicao = new javax.swing.JButton();
         jLabel3 = new javax.swing.JLabel();
         comboProdutoDistribuicao = new javax.swing.JComboBox<>();
         jLabel4 = new javax.swing.JLabel();
@@ -432,7 +482,6 @@ public class TelaDistribuicao extends javax.swing.JFrame {
         jPanel2 = new javax.swing.JPanel();
         jLabel6 = new javax.swing.JLabel();
         textoBuscarDistribuicao = new javax.swing.JTextField();
-        botaoBuscarListaDistribuicao = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         tabelaDistribuicoes = new javax.swing.JTable();
         botaoDetalhesDistribuicao = new javax.swing.JButton();
@@ -450,8 +499,6 @@ public class TelaDistribuicao extends javax.swing.JFrame {
         }
 
         jLabel7.setText("Código:");
-
-        botaoBuscarCodigoDistribuicao.setText("Buscar");
 
         jLabel3.setText("Produto:");
 
@@ -518,10 +565,7 @@ public class TelaDistribuicao extends javax.swing.JFrame {
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(textoDataDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addGroup(jPanel1Layout.createSequentialGroup()
-                                        .addComponent(textoCodigoDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                        .addComponent(botaoBuscarCodigoDistribuicao))
+                                    .addComponent(textoCodigoDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(comboProdutoDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, 340, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(textoQuantidadeDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(textoLoteSugerido, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)))
@@ -548,8 +592,7 @@ public class TelaDistribuicao extends javax.swing.JFrame {
                 .addGap(18, 18, 18)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel7)
-                    .addComponent(textoCodigoDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(botaoBuscarCodigoDistribuicao))
+                    .addComponent(textoCodigoDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel3)
@@ -581,8 +624,6 @@ public class TelaDistribuicao extends javax.swing.JFrame {
         jLabel6.setText("Buscar:");
 
         textoBuscarDistribuicao.setBackground(new java.awt.Color(204, 204, 204));
-
-        botaoBuscarListaDistribuicao.setText("Buscar");
 
         tabelaDistribuicoes.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -622,8 +663,6 @@ public class TelaDistribuicao extends javax.swing.JFrame {
                 .addComponent(jLabel6)
                 .addGap(18, 18, 18)
                 .addComponent(textoBuscarDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addComponent(botaoBuscarListaDistribuicao)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addGap(35, 35, 35)
@@ -640,8 +679,7 @@ public class TelaDistribuicao extends javax.swing.JFrame {
                 .addGap(19, 19, 19)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel6)
-                    .addComponent(textoBuscarDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(botaoBuscarListaDistribuicao))
+                    .addComponent(textoBuscarDistribuicao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 176, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -696,8 +734,6 @@ public class TelaDistribuicao extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTabbedPane abasDistribuicao;
     private javax.swing.JButton botaoAdicionarItemDistribuicao;
-    private javax.swing.JButton botaoBuscarCodigoDistribuicao;
-    private javax.swing.JButton botaoBuscarListaDistribuicao;
     private javax.swing.JButton botaoDetalhesDistribuicao;
     private javax.swing.JButton botaoExcluirDistribuicao;
     private javax.swing.JButton botaoLimparDistribuicao;
